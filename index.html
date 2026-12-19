@@ -6,6 +6,8 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' data:; font-src 'self' https://cdn.jsdelivr.net; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; upgrade-insecure-requests">
   <meta name="description" content="공유지의 비극과 자율 협약, 정부 규제의 효과를 체험하는 교실용 모둠 시뮬레이터">
   <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f1f3f6">
   <meta property="og:type" content="website">
   <meta property="og:title" content="호수의 어부들: 공유지의 비극 시뮬레이터">
   <meta property="og:description" content="공유 자원의 남용과 제도 설계를 체험하는 교실용 웹 시뮬레이터">
@@ -22,56 +24,53 @@
 </head>
 <body>
   <div class="app-container">
-    
-    <!-- 1. INITIAL SETUP SCREEN -->
+
+    <!-- 1. 수업 설정 -->
     <section id="setup-screen" class="screen active">
       <div class="setup-layout">
         <div class="setup-story">
-          <p class="setup-eyebrow"><span></span> 고2 경제 · 시장 실패와 공유 자원</p>
           <h1 class="visually-hidden">호수의 어부들: 공유지의 비극 시뮬레이터</h1>
-          <img class="setup-lake-art" src="og.png" alt="호수의 어부들 — 어선이 떠 있는 호수와 물고기가 살아가는 수중 단면" width="1730" height="909" fetchpriority="high">
-          <div class="setup-story-copy">
-            <h2>우리 모둠의 이익과<br>모두의 호수 사이에서.</h2>
-            <p>몇 척의 배를 보낼까요?<br>선택이 모여 바꾸는 호수의 내일을 함께 살펴봅니다.</p>
-          </div>
+          <img class="setup-lake-art" src="og.png" alt="호수의 어부들: 어선이 떠 있는 호수와 물고기가 살아가는 수중 단면" width="1730" height="909" fetchpriority="high">
           <ol class="setup-journey" aria-label="9턴 수업 진행">
-            <li><span>01</span><div><strong>자유 방임</strong><small>1–3턴 · 각자의 선택</small></div></li>
-            <li><span>02</span><div><strong>자율 협약</strong><small>4–6턴 · 함께한 약속</small></div></li>
-            <li><span>03</span><div><strong>정부 규제</strong><small>7–9턴 · 규칙과 감시</small></div></li>
+            <li data-phase="laissez"><span class="journey-turns">1–3턴</span><strong>자유 방임</strong><small>제한 없이 각자 정해요</small></li>
+            <li data-phase="agreement"><span class="journey-turns">4–6턴</span><strong>자율 협약</strong><small>함께 약속하지만 강제력은 없어요</small></li>
+            <li data-phase="regulation"><span class="journey-turns">7–9턴</span><strong>정부 규제</strong><small>한도를 넘겼다가 적발되면 벌금</small></li>
           </ol>
         </div>
-        <div class="setup-card glass">
-          <div class="setup-header">
-            <p class="setup-kicker">교사용 수업 설정</p>
-            <h2>호수로 떠날 준비</h2>
-            <p class="setup-intro">모둠 수와 화면 구성을 정하고 시작하세요.</p>
-          </div>
-        <form id="setup-form">
-          <div class="setup-grid">
-            <div class="input-group">
-              <label for="input-teams-count">👥 모둠 수 (2 ~ 8모둠)</label>
+
+        <div class="setup-card">
+          <p class="setup-course">고2 경제, 시장 실패와 공유 자원</p>
+          <h2>수업 설정</h2>
+          <form id="setup-form">
+            <div class="field">
+              <label class="field-label" for="input-teams-count">모둠 수</label>
               <div class="number-stepper">
-                <button type="button" id="btn-teams-minus">-</button>
+                <button type="button" id="btn-teams-minus" aria-label="모둠 하나 줄이기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
                 <input type="number" id="input-teams-count" value="5" min="2" max="8" readonly>
-                <button type="button" id="btn-teams-plus">+</button>
+                <button type="button" id="btn-teams-plus" aria-label="모둠 하나 늘리기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+              </div>
+              <p class="field-hint" id="setup-fish-preview">2~8모둠. 처음 물고기는 150마리예요.</p>
+            </div>
+
+            <div class="field classroom-options">
+              <label class="field-label" for="input-display-mode">화면 구성</label>
+              <select id="input-display-mode">
+                <option value="single">단일 화면 (모둠 선택을 가린 채 입력)</option>
+                <option value="dual">듀얼 화면 (교사 창과 학생 창 분리)</option>
+              </select>
+            </div>
+
+            <p id="setup-lesson-description" class="setup-note">세 정책을 같은 초기 호수에서 비교해요. 4턴과 7턴에 물고기를 처음 마리 수로 되돌려 새 실험을 시작하고, 모둠 점수는 이어서 쌓여요.</p>
+
+            <div class="setup-actions">
+              <button type="button" class="btn btn-primary btn-large btn-full" id="btn-start-game">수업 시작하기</button>
+              <button type="button" class="btn btn-secondary btn-large btn-full hidden" id="btn-resume-game">이전 수업 이어하기</button>
+              <div class="setup-help-actions">
+                <button type="button" class="btn btn-ghost" id="btn-open-guide">진행 가이드</button>
+                <button type="button" class="btn btn-ghost" id="btn-open-rules">활동 규칙</button>
               </div>
             </div>
-
-          </div>
-
-          <div class="classroom-options">
-            <label>화면 구성<select id="input-display-mode"><option value="single">단일 화면 · 비밀 입력 기본</option><option value="dual">듀얼 화면 · 교사/학생 분리</option></select></label>
-            <p id="setup-lesson-description">세 정책을 같은 초기 호수에서 비교합니다. 4·7턴에 물고기를 초기 수로 되돌려 새 실험을 시작하며, 모둠 점수는 누적됩니다.</p>
-          </div>
-          <div class="setup-actions">
-            <button type="button" class="btn btn-primary btn-large" id="btn-start-game">시뮬레이션 시작하기 <span aria-hidden="true">→</span></button>
-            <button type="button" class="btn btn-warning hidden" id="btn-resume-game">이전 수업 이어하기</button>
-            <div class="setup-help-actions">
-              <button type="button" class="btn btn-outline" id="btn-open-guide">활동 가이드</button>
-              <button type="button" class="btn btn-outline" id="btn-open-rules">활동 규칙</button>
-            </div>
-          </div>
-        </form>
+          </form>
         </div>
       </div>
       <footer class="site-legal">
@@ -79,152 +78,120 @@
       </footer>
     </section>
 
-    <!-- 2. MAIN SIMULATION SCREEN -->
+    <!-- 2. 수업 진행 -->
     <section id="game-screen" class="screen">
-      
-      <!-- Top Dashboard Header -->
-      <header class="game-header glass">
+
+      <header class="game-header">
         <div class="header-left">
           <div class="game-titles">
             <h1 class="brand-title">호수의 어부들</h1>
-            <p class="header-subtitle">공유지의 비극 · 경제 수업</p>
             <p class="visually-hidden" id="active-policy-display">자유 방임</p>
           </div>
         </div>
         <div class="header-stats">
-          <div class="stat-box">
-            <span class="stat-label">진행 턴</span>
-            <span class="stat-value" id="display-turn">1 / 9</span>
+          <div class="turn-readout">
+            <span class="stat-value" id="display-turn">1 / 9턴</span>
+            <span class="visually-hidden" id="display-phase-status">자유 방임</span>
           </div>
-          <div class="stat-box border-accent lesson-progress-box">
-            <span class="stat-label">현재 단계</span>
-            <span class="stat-value badge text-success" id="display-phase-status">🌿 자유 방임</span>
-            <div class="lesson-progress-track">
-              <div class="lesson-progress-fill" id="lesson-progress-fill"></div>
-            </div>
-          </div>
+          <ol class="phase-track" aria-label="수업 진행 단계">
+            <li class="phase-step" id="policy-laissez" data-phase="laissez">
+              <span class="phase-name">자유 방임</span>
+              <span class="phase-cells" aria-hidden="true"><i></i><i></i><i></i></span>
+            </li>
+            <li class="phase-step" id="policy-agreement" data-phase="agreement">
+              <span class="phase-name">자율 협약</span>
+              <span class="phase-cells" aria-hidden="true"><i></i><i></i><i></i></span>
+            </li>
+            <li class="phase-step" id="policy-regulation" data-phase="regulation">
+              <span class="phase-name">정부 규제</span>
+              <span class="phase-cells" aria-hidden="true"><i></i><i></i><i></i></span>
+            </li>
+          </ol>
         </div>
         <nav class="header-actions" aria-label="수업 도구">
-          <button type="button" class="btn btn-sm btn-outline" id="btn-header-rules">활동 규칙</button>
-          <button type="button" class="btn btn-sm btn-outline" id="btn-open-projector" title="교사·학생 화면을 분리하여 새 창 열기">학생 화면 열기 ↗</button>
-          <button type="button" class="btn btn-sm btn-outline" id="btn-single-display" title="학생 창을 닫고 비밀 입력이 적용되는 단일 화면으로 전환">단일 화면 전환</button>
-          <button type="button" class="btn btn-sm btn-outline btn-back-setup" id="btn-home-icon" title="모둠 설정 화면으로 돌아가기">수업 설정</button>
+          <button type="button" class="btn btn-sm btn-ghost" id="btn-header-rules">활동 규칙</button>
+          <button type="button" class="btn btn-sm btn-ghost" id="btn-open-projector" title="교사 창과 학생 창을 나눠 새 창 열기">학생 화면 열기</button>
+          <button type="button" class="btn btn-sm btn-ghost" id="btn-single-display" title="학생 창을 닫고 선택을 가린 채 입력하는 단일 화면으로 바꾸기">단일 화면으로</button>
+          <button type="button" class="btn btn-sm btn-ghost btn-back-setup" id="btn-home-icon" title="모둠 설정 화면으로 돌아가기">수업 설정</button>
         </nav>
       </header>
 
       <div class="game-main-layout">
-        
-        <!-- Left: Lake Visualization Area -->
-        <div class="lake-card glass">
+
+        <!-- 호수 -->
+        <div class="lake-card">
           <div class="lake-card-header">
-            <h3>🌊 실시간 호수 생태계 현황</h3>
-            <div class="lake-header-stats">
-              <span class="lake-header-stat">
-                <span class="lake-header-stat-label">물고기</span>
-                <span class="lake-header-stat-value" id="display-fish-count-inline">100.0</span>
-              </span>
-              <span class="lake-header-stat">
-                <span class="lake-header-stat-label">건강도</span>
-                <span class="lake-header-stat-value badge text-success" id="display-lake-status-inline">풍부함</span>
-              </span>
-              <span class="capacity-info" id="capacity-info-display">수용력 200마리 · 초기 150마리</span>
+            <div class="lake-readout">
+              <span class="lake-header-stat-label">호수의 물고기</span>
+              <span class="lake-fish"><span class="lake-header-stat-value" id="display-fish-count-inline">150.0</span><span class="lake-fish-unit">마리</span></span>
+              <span class="lake-status" id="display-lake-status-inline">풍부함</span>
             </div>
+            <span class="capacity-info" id="capacity-info-display">수용력 200마리, 처음 150마리</span>
           </div>
+          <div class="lake-meter" aria-hidden="true"><div class="lake-meter-fill" id="lake-meter-fill"></div></div>
           <div class="canvas-container">
             <canvas id="lake-canvas"></canvas>
             <div id="lake-overlay-msg" class="hidden">
-              <div class="alert-box">
-                <span class="alert-icon">⚠️</span>
-                <h2>호수가 고갈되었습니다!</h2>
-                <p>더 이상 물고기가 번식할 수 없는 환경입니다.</p>
-                <p id="depletion-guidance">고갈된 호수는 저절로 회복되지 않습니다. 계속 관찰하거나 토론 후 종료하세요.</p>
+              <div class="alert-box" role="alertdialog" aria-labelledby="depletion-title">
+                <h2 id="depletion-title">호수의 물고기가 모두 사라졌어요</h2>
+                <p>남은 물고기가 없어서 더 번식할 수 없어요.</p>
+                <p id="depletion-guidance">고갈된 호수는 저절로 회복되지 않아요. 계속 관찰하거나 토론 후 끝내세요.</p>
                 <div class="alert-actions">
-                  <button class="btn btn-danger" id="btn-continue-depleted">계속 진행</button>
-                  <button class="btn btn-light" id="btn-end-depleted">시뮬레이션 조기 종료</button>
+                  <button class="btn btn-primary" id="btn-continue-depleted">다음 턴 계속하기</button>
+                  <button class="btn btn-secondary" id="btn-end-depleted">여기서 끝내고 결과 보기</button>
                 </div>
               </div>
             </div>
           </div>
-          
-          <!-- Timer and Negotiation Area -->
+
           <div class="timer-section">
             <div class="timer-display-wrapper">
-              <span class="timer-icon">⏳</span>
-              <span class="timer-title">협상 및 대화 시간:</span>
+              <span class="timer-title">협상 시간</span>
               <span id="timer-clock" class="timer-clock">03:00</span>
             </div>
             <div class="timer-controls">
-              <button class="btn btn-sm btn-outline" id="btn-timer-start">시작</button>
-              <button class="btn btn-sm btn-outline" id="btn-timer-pause">일시정지</button>
-              <button class="btn btn-sm btn-outline" id="btn-timer-reset">리셋</button>
-              <button class="btn btn-sm btn-warning" id="btn-timer-quick-set" data-sec="60">1분 설정</button>
-              <button class="btn btn-sm btn-warning" id="btn-timer-quick-set-3" data-sec="180">3분 설정</button>
+              <button class="btn btn-sm btn-secondary" id="btn-timer-start">시작</button>
+              <button class="btn btn-sm btn-secondary" id="btn-timer-pause">멈춤</button>
+              <button class="btn btn-sm btn-ghost" id="btn-timer-reset">처음으로</button>
+              <span class="timer-divider" aria-hidden="true"></span>
+              <button class="btn btn-sm btn-ghost" id="btn-timer-quick-set" data-sec="60">1분</button>
+              <button class="btn btn-sm btn-ghost" id="btn-timer-quick-set-3" data-sec="180">3분</button>
             </div>
           </div>
         </div>
 
-        <!-- Right: Input and Policies Area -->
-        <div class="control-panel flex-column">
-          
-          <!-- Input Form for Teams -->
-          <div class="panel-card glass flex-fill">
-            <div class="panel-card-header" style="display: flex; align-items: center; flex-wrap: wrap; gap: 14px; padding-bottom: 16px;">
-              <h3>🚢 각 모둠별 출항 배 척수 선택</h3>
-              <span class="shortcut-tip" style="margin-top: 0;">💡 [1], [2], [3] 순차 입력</span>
-              <button type="button" class="btn btn-sm btn-warning" id="btn-toggle-mask" title="단축키: H" style="padding: 6px 12px; font-size: 0.82rem; font-weight:bold;">🔒 비밀 입력 켜기</button>
-            </div>
-            <div class="input-panel-scroll">
-              <div id="team-inputs-container" class="team-inputs-list">
-                <!-- Javascript will inject team inputs dynamically -->
+        <!-- 교사 입력 -->
+        <div class="control-panel">
+          <div class="panel-card input-card">
+            <div class="panel-card-header">
+              <div>
+                <h2>모둠별 출항 척수</h2>
+                <p class="shortcut-tip">숫자 키 <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>으로 차례대로 입력해요</p>
               </div>
+              <button type="button" class="btn btn-sm btn-secondary" id="btn-toggle-mask" title="단축키: H">가림막 켜기</button>
+            </div>
+
+            <div id="policy-settings-area" class="policy-settings-box hidden"></div>
+
+            <div class="input-panel-scroll">
+              <div id="team-inputs-container" class="team-inputs-list"></div>
             </div>
             <div class="panel-actions">
-              <button class="btn btn-primary btn-large btn-full" id="btn-execute-turn">
-                이번 턴 실행하기 🚀
-              </button>
+              <p class="execute-hint" id="execute-hint" aria-live="polite"></p>
+              <button class="btn btn-primary btn-large btn-full" id="btn-execute-turn">이번 턴 실행하기</button>
             </div>
           </div>
-
-          <!-- Rules / Policy Phase Timeline (auto-progresses with turn count) -->
-          <div class="panel-card glass">
-            <div class="panel-card-header">
-              <h3>📜 수업 진행 단계</h3>
-            </div>
-            <div class="policy-selector-grid">
-              <div class="policy-card" id="policy-laissez">
-                <span class="policy-icon">🌿</span>
-                <span class="policy-name">자유 방임</span>
-                <span class="policy-desc">1~3턴 · 제한 없음</span>
-              </div>
-              <div class="policy-card" id="policy-agreement">
-                <span class="policy-icon">🤝</span>
-                <span class="policy-name">자율 협약</span>
-                <span class="policy-desc">4~6턴 · 약속 안내</span>
-              </div>
-              <div class="policy-card" id="policy-regulation">
-                <span class="policy-icon">⚖️🔍</span>
-                <span class="policy-name">정부 규제 · 감시 실패</span>
-                <span class="policy-desc">7~9턴 · 출항 제한 + 비공개</span>
-              </div>
-            </div>
-
-            <!-- Dynamic settings for the currently active phase -->
-            <div id="policy-settings-area" class="policy-settings-box hidden">
-              <!-- Content injected based on phase -->
-            </div>
-          </div>
-
         </div>
 
       </div>
 
-      <!-- History Table Section -->
-      <footer class="history-section glass">
+      <!-- 진행 기록 -->
+      <footer class="history-section">
         <div class="section-header">
-          <h3>📊 턴별 진행 기록 테이블</h3>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button class="btn btn-sm btn-outline" id="btn-export-csv">📥 CSV 저장</button>
-            <button class="btn btn-sm btn-outline" id="btn-export-capture">🖨️ 화면 인쇄 / PDF 저장</button>
+          <h2>턴별 기록</h2>
+          <div class="section-actions">
+            <button class="btn btn-sm btn-ghost" id="btn-export-csv">CSV로 저장</button>
+            <button class="btn btn-sm btn-ghost" id="btn-export-capture">인쇄 또는 PDF</button>
           </div>
         </div>
         <div class="table-container">
@@ -232,18 +199,17 @@
             <thead>
               <tr id="table-header-row">
                 <th>턴</th>
-                <th>정책 모드</th>
-                <th>총 배 척수</th>
+                <th>정책</th>
+                <th>총 배 수</th>
                 <th>총 포획량</th>
                 <th>남은 물고기</th>
                 <th>번식량</th>
                 <th>다음 턴 물고기</th>
-                <!-- Team headers dynamically injected -->
               </tr>
             </thead>
             <tbody id="table-history-body">
               <tr>
-                <td colspan="7" class="text-muted text-center">게임이 시작되면 기록이 여기에 쌓입니다.</td>
+                <td colspan="7" class="table-empty">첫 턴을 실행하면 여기에 기록이 쌓여요.</td>
               </tr>
             </tbody>
           </table>
@@ -252,298 +218,259 @@
 
     </section>
 
-    <!-- 3. TURN RESULT DIALOG (MODAL) -->
+    <!-- 3. 턴 결과 -->
     <div id="result-modal" class="modal-overlay">
-      <div class="modal-content glass animate-pop">
+      <div class="modal-content modal-wide" role="dialog" aria-modal="true" aria-labelledby="result-modal-title">
         <div class="modal-header">
-          <h2>🔔 턴 <span id="modal-turn-num">1</span> 결과 발표</h2>
-          <button class="close-btn" id="btn-close-result">×</button>
+          <h2 id="result-modal-title"><span id="modal-turn-num">1</span>턴 결과</h2>
+          <button class="close-btn" id="btn-close-result" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         </div>
         <div class="modal-body">
           <div class="turn-summary-block">
-            <div class="summary-highlight" id="modal-summary-text">
-              "총 15척 출항! 물고기 75.0마리 포획!"
-            </div>
+            <div class="summary-highlight" id="modal-summary-text"></div>
             <div class="summary-details">
-              <p id="modal-detail-remain">🐟 호수에는 25.0마리만 남았습니다.</p>
-              <p id="modal-detail-repro">📈 남은 물고기의 80%인 20.0마리가 번식했습니다.</p>
-              <p class="next-fish-highlight" id="modal-detail-next">✨ 다음 턴 시작 물고기 수는 37.5마리입니다.</p>
+              <p id="modal-detail-remain"></p>
+              <p id="modal-detail-repro"></p>
+              <p class="next-fish-highlight" id="modal-detail-next"></p>
             </div>
           </div>
 
-          <!-- Team Turn Details Table -->
           <div class="team-results-block">
-            <h3>👥 모둠별 턴 결과</h3>
             <table class="modal-team-table">
               <thead>
                 <tr>
                   <th>모둠</th>
-                  <th>출항 배 수</th>
-                  <th>포획한 물고기 (수익)</th>
+                  <th>출항</th>
+                  <th>포획(수익)</th>
                   <th>규제 위반 벌금</th>
-                  <th>누적 수익금</th>
+                  <th>누적 점수</th>
                 </tr>
               </thead>
-              <tbody id="modal-team-body">
-                <!-- Javascript inject -->
-              </tbody>
+              <tbody id="modal-team-body"></tbody>
             </table>
           </div>
 
           <div id="modal-anonymity-msg" class="alert-info hidden">
-            <strong>🔍 감시 실패 상황 발생:</strong> 이번 턴은 감시가 제대로 이루어지지 않아, 무작위로 감시망에 걸린 일부 모둠의 선택만 공개되었습니다! 배신자가 숨어있을 수 있습니다.
+            <strong>감시가 충분하지 않아요.</strong> 무작위로 적발된 모둠의 선택만 공개됐어요. 한도를 넘긴 모둠이 숨어 있을 수 있어요.
           </div>
         </div>
         <div class="modal-footer">
-          <button class="btn btn-outline btn-large" id="btn-undo-turn">↩️ 이번 턴 되돌리기</button>
-          <button class="btn btn-primary btn-large" id="btn-next-turn">다음 턴 준비하기 ➡️</button>
+          <button class="btn btn-secondary btn-large" id="btn-undo-turn">이번 턴 되돌리기</button>
+          <button class="btn btn-primary btn-large" id="btn-next-turn">다음 턴으로</button>
         </div>
       </div>
     </div>
 
-    <!-- 4. AGREEMENT MODAL -->
+    <!-- 4. 자율 협약 안내 -->
     <div id="agreement-modal" class="modal-overlay">
-      <div class="modal-content glass animate-pop max-w-sm">
-        <div class="modal-header text-center">
-          <h2>🤝 모둠 간 자율 협약 약속</h2>
+      <div class="modal-content max-w-sm phase-modal" data-phase="agreement" role="dialog" aria-modal="true" aria-labelledby="agreement-title">
+        <div class="modal-header">
+          <div>
+            <p class="phase-chip">4–6턴</p>
+            <h2 id="agreement-title">자율 협약을 맺어요</h2>
+          </div>
         </div>
-        <div class="modal-body text-center">
-          <p class="agreement-announcement">
-            📢 <strong>교사 안내:</strong><br>
-            "우리 모두의 자산인 호수를 보존하기 위해,<br>
-            모든 모둠이 <strong>배 1척씩만</strong> 출항시키기로 신사협정을 체결하였습니다."
-          </p>
-          <p class="text-muted text-sm mt-2">
-            ※ 주의: 학생들은 이 약속을 어기고 2척 또는 3척을 낼 수 있습니다.
-          </p>
+        <div class="modal-body">
+          <p class="quote-label">교사 안내</p>
+          <blockquote class="agreement-announcement">
+            우리 모두의 자산인 호수를 보존하기 위해, 모든 모둠이 <strong>배 1척씩만</strong> 출항시키기로 약속했습니다.
+          </blockquote>
+          <p class="modal-note">이 약속에는 강제력이 없어요. 모둠은 약속을 어기고 2척이나 3척을 낼 수 있어요.</p>
         </div>
         <div class="modal-footer">
-          <button class="btn btn-primary btn-full" id="btn-close-agreement">협약 시작하기</button>
+          <button class="btn btn-primary btn-full btn-large" id="btn-close-agreement">협약 단계 시작하기</button>
         </div>
       </div>
     </div>
 
-    <!-- 4.2. REGULATION PHASE MODAL -->
+    <!-- 4.2 정부 규제 안내 -->
     <div id="regulation-modal" class="modal-overlay">
-      <div class="modal-content glass animate-pop max-w-sm">
-        <div class="modal-header text-center">
-          <h2>⚖️ 정부 규제 &amp; 감시 실패 시작</h2>
+      <div class="modal-content max-w-sm phase-modal" data-phase="regulation" role="dialog" aria-modal="true" aria-labelledby="regulation-title">
+        <div class="modal-header">
+          <div>
+            <p class="phase-chip">7–9턴</p>
+            <h2 id="regulation-title">정부가 규제를 시작해요</h2>
+          </div>
         </div>
-        <div class="modal-body text-center">
-          <p class="agreement-announcement">
-            📢 <strong>교사 안내:</strong><br>
-            "이제부터 정부가 개입합니다.<br>
-            모든 모둠의 법정 출항 한도는 <strong id="regulation-modal-max">1척</strong>입니다.<br>
-            결과 발표 시 각 모둠이 실제로 낸 척수는 <strong>비공개(?)</strong> 처리되며,<br>
-            초과 출항한 모둠이라도 <strong>적발되지 않으면 벌금을 물지 않습니다.</strong>"
-          </p>
-          <p class="text-muted text-sm mt-2">
-            ※ 일부 모둠만 무작위로 감시망에 적발되어 공개됩니다. 적발된 모둠은 초과 1척당 <strong>-7점</strong> 벌금을 즉시 물게 되며, 교사가 직접 "조사하기"로 폭로한 모둠도 그 순간 벌금이 적용됩니다.
-          </p>
+        <div class="modal-body">
+          <p class="quote-label">교사 안내</p>
+          <blockquote class="agreement-announcement">
+            이제부터 정부가 개입합니다. 모든 모둠의 법정 출항 한도는 <strong id="regulation-modal-max">1척</strong>입니다.
+            결과 발표 때 각 모둠이 실제로 낸 척수는 <strong>공개하지 않으며</strong>, 한도를 넘긴 모둠이라도 <strong>적발되지 않으면 벌금을 내지 않습니다.</strong>
+          </blockquote>
+          <p class="modal-note">일부 모둠만 무작위로 적발되어 공개돼요. 적발된 모둠은 초과 1척당 <strong>7점</strong>을 벌금으로 내요. 교사가 결과에서 직접 조사해 적발한 모둠도 그때 벌금을 내요.</p>
         </div>
         <div class="modal-footer">
-          <button class="btn btn-primary btn-full" id="btn-close-regulation">규제 시작하기</button>
+          <button class="btn btn-primary btn-full btn-large" id="btn-close-regulation">규제 단계 시작하기</button>
         </div>
       </div>
     </div>
 
-    <!-- 4.5. GUIDE MODAL -->
+    <!-- 4.5 진행 가이드 -->
     <div id="guide-modal" class="modal-overlay">
-      <div class="modal-content glass animate-pop" style="max-width: 750px; text-align: left;">
+      <div class="modal-content modal-doc" role="dialog" aria-modal="true" aria-labelledby="guide-title">
         <div class="modal-header">
-          <h2>📖 [호수의 어부들] 시뮬레이션 수업 가이드</h2>
-          <button class="close-btn" id="btn-close-guide-x">×</button>
+          <h2 id="guide-title">진행 가이드</h2>
+          <button class="close-btn" id="btn-close-guide-x" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         </div>
-        <div class="modal-body" style="max-height: 70vh; overflow-y: auto; padding-right: 8px;">
-          
-          <div style="margin-bottom: 24px;">
-            <h3 style="color: #1d4ed8; border-bottom: 1.5px solid rgba(56, 189, 248, 0.3); padding-bottom: 6px; margin-bottom: 10px;">🎯 수업 목표</h3>
-            <p style="font-size: 0.95rem; line-height: 1.6; color: #334155;">
-              개인의 단기적 이익(합리적 선택)이 사회적 최선과 충돌하여 모두를 파멸로 이끄는 <strong>'공유지의 비극(시장 실패)'</strong> 개념을 직접 체험합니다.
-              더불어, 이를 예방하고 호수를 상생 보존하기 위한 <strong>다양한 정책 대안(자율 약속, 정부 규제)</strong>의 실효성을 토론으로 밝혀냅니다.
-            </p>
-          </div>
+        <div class="modal-body doc-body">
+          <section class="doc-section">
+            <h3>수업 목표</h3>
+            <p>각자에게는 합리적인 선택(단기 이익)이 사회 전체에는 최선이 아니어서 결국 모두가 망하는 <strong>공유지의 비극(시장 실패)</strong>을 직접 겪어 봐요. 그리고 호수를 함께 지키기 위한 <strong>정책 대안</strong>인 자율 약속과 정부 규제가 얼마나 효과가 있는지 토론으로 밝혀요.</p>
+          </section>
 
-          <div style="margin-bottom: 24px;">
-            <h3 style="color: #92400e; border-bottom: 1.5px solid rgba(250, 204, 21, 0.3); padding-bottom: 6px; margin-bottom: 10px;">🗺️ 9턴 자동 진행 시나리오</h3>
-            <p style="font-size: 0.85rem; color: #475569; margin-bottom: 10px;">아래 3단계는 별도 조작 없이 턴 진행에 따라 자동으로 전환됩니다.</p>
-            <div style="display: flex; flex-direction: column; gap: 12px; font-size: 0.92rem; line-height: 1.5;">
-              <div style="background: rgba(255, 255, 255, 0.03); padding: 12px; border-radius: 8px; border: 1.5px solid rgba(255,255,255,0.05);">
-                <strong style="color: #ef4444;">1단계 (1~3턴) : 자유 방임 (시장 실패 경험)</strong>
-                <p style="margin-top: 4px; color: #334155;">제한 없이 진행됩니다. 모둠들은 경쟁적으로 배 3척씩(최대 포획) 출항시키고, 호수는 급격하게 황폐화(고갈)되어 첫 비극을 경험합니다.</p>
-              </div>
-              <div style="background: rgba(255, 255, 255, 0.03); padding: 12px; border-radius: 8px; border: 1.5px solid rgba(255,255,255,0.05);">
-                <strong style="color: #1d4ed8;">2단계 (4~6턴) : 자율 협약 (협상과 배신)</strong>
-                <p style="margin-top: 4px; color: #334155;">4턴이 시작되면 자율 협약 안내 팝업이 자동으로 뜹니다. 협상 타이머(3분)를 켜고 모둠 대표들이 모여 "모두 상생을 위해 1척씩만 출항하자"고 약속하지만, 누군가는 자신의 이득을 위해 비밀리에 약속을 어겨(배신) 협약이 깨지는 불신 국면을 직접 체감합니다.</p>
-              </div>
-              <div style="background: rgba(255, 255, 255, 0.03); padding: 12px; border-radius: 8px; border: 1.5px solid rgba(255,255,255,0.05);">
-                <strong style="color: #047857;">3단계 (7~9턴) : 정부 규제 &amp; 감시 실패 (제도 보완)</strong>
-                <p style="margin-top: 4px; color: #334155;">7턴이 시작되면 정부 규제·감시 실패 안내 팝업이 자동으로 뜹니다. 법정 출항 한도(1~2척, 교사가 조절 가능)를 위반할 수는 있지만 실제 척수는 결과에서 비공개(?) 처리되어 일부만 무작위로 적발됩니다. <strong>적발된 모둠만</strong> 초과 1척당 -7점의 벌금을 물고, 적발되지 않으면 벌금이 없습니다 — 규제만으로는 부족하고 감시(적발)가 뒷받침되어야 제도가 실효성을 갖는다는 점을 보여줍니다.</p>
-              </div>
-            </div>
-          </div>
+          <section class="doc-section">
+            <h3>9턴 진행 순서</h3>
+            <p class="doc-lead">세 단계는 따로 조작하지 않아도 턴에 따라 자동으로 바뀌어요.</p>
+            <ol class="doc-steps">
+              <li data-phase="laissez">
+                <span class="doc-step-turns">1–3턴</span>
+                <div><strong>자유 방임: 시장 실패 경험</strong>
+                <p>제한 없이 진행해요. 모둠들은 서로 더 잡으려고 배를 3척씩(최대 포획) 내보내고, 호수가 빠르게 황폐해지면서 첫 비극을 겪어요.</p></div>
+              </li>
+              <li data-phase="agreement">
+                <span class="doc-step-turns">4–6턴</span>
+                <div><strong>자율 협약: 협상과 배신</strong>
+                <p>4턴이 시작되면 자율 협약 안내가 자동으로 떠요. 협상 타이머(3분)를 켜고 모둠 대표들이 모여 "모두를 위해 1척씩만 출항하자"고 약속해요. 누군가 자기 이득을 위해 몰래 약속을 어기면 협약이 깨지고, 서로 믿지 못하게 되는 상황을 직접 겪어요.</p></div>
+              </li>
+              <li data-phase="regulation">
+                <span class="doc-step-turns">7–9턴</span>
+                <div><strong>정부 규제와 감시 실패: 제도 보완</strong>
+                <p>7턴이 시작되면 정부 규제 안내가 자동으로 떠요. 법정 출항 한도(1~2척, 교사가 조절)를 어길 수는 있지만, 실제 척수는 결과에서 가려지고 일부만 무작위로 적발돼요. <strong>적발된 모둠만</strong> 초과 1척당 7점의 벌금을 내요. 규제만으로는 부족하고, 감시로 실제 적발할 수 있어야 제도가 효과를 낸다는 점을 보여 줘요.</p></div>
+              </li>
+            </ol>
+          </section>
 
-          <div style="margin-bottom: 12px;">
-            <h3 style="color: #047857; border-bottom: 1.5px solid rgba(52, 211, 153, 0.3); padding-bottom: 6px; margin-bottom: 10px;">💡 교사용 단축키 및 편의 기능</h3>
-            <ul style="list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 0.9rem; color: #334155; padding-left: 0;">
-              <li>🔑 <strong style="color: #0f172a;">[H] 또는 [ㅗ] 키</strong>: 학생들 몰래 화면에 모둠 척수 선택 가림막(마스킹)을 즉시 켜고 끕니다.</li>
-              <li>🔑 <strong style="color: #0f172a;">[1], [2], [3] 숫자 키</strong>: 선택지 클릭 없이 순서대로 척수가 자동 입력되고 다음 모둠으로 포커스가 자동 이동합니다.</li>
-              <li>🔑 <strong style="color: #0f172a;">비밀 입력 정정</strong>: 단일 화면에서는 값 확인이 학생에게도 공개됩니다. 모둠 이름을 클릭하고 숫자를 다시 입력해 정정하세요. 값 확인은 듀얼 화면의 교사용 창에서 하세요.</li>
-              <li>🖥️ <strong style="color: #0f172a;">빔프로젝터용 화면</strong>: 화면 왼쪽 위의 버튼을 누르면 컨트롤 패널이 숨겨진 깨끗한 학생용 전용 창이 듀얼 모니터로 미러링됩니다.</li>
-            </ul>
-          </div>
-
+          <section class="doc-section">
+            <h3>단축키와 편의 기능</h3>
+            <dl class="doc-keys">
+              <dt><kbd>H</kbd> 또는 <kbd>ㅗ</kbd></dt><dd>듀얼 화면에서 교사용 창의 선택 가림막을 켜고 꺼요.</dd>
+              <dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></dt><dd>화면 버튼을 누르지 않아도 순서대로 척수가 입력되고 다음 모둠으로 넘어가요. <kbd>Backspace</kbd>는 방금 입력을 지워요.</dd>
+              <dt>선택 정정</dt><dd>단일 화면에서는 값이 학생에게도 보이니까 가린 채로 둬요. 모둠 이름을 누르고 숫자를 다시 입력해 고쳐요. 값 확인은 듀얼 화면의 교사용 창에서 해요.</dd>
+              <dt>학생 화면</dt><dd>화면 오른쪽 위의 <strong>학생 화면 열기</strong>를 누르면 입력 패널이 없는 학생용 창이 열려요. 프로젝터 쪽 화면으로 옮긴 뒤 F11로 전체 화면을 켜요.</dd>
+            </dl>
+          </section>
         </div>
         <div class="modal-footer">
-          <button class="btn btn-primary btn-full" id="btn-close-guide">확인 완료</button>
+          <button class="btn btn-primary btn-full" id="btn-close-guide">닫기</button>
         </div>
       </div>
     </div>
 
-    <!-- 4.6. RULES MODAL -->
+    <!-- 4.6 활동 규칙 -->
     <div id="rules-modal" class="modal-overlay">
-      <div class="modal-content glass animate-pop" style="max-width: 800px; text-align: left;">
+      <div class="modal-content modal-doc modal-rules" role="dialog" aria-modal="true" aria-labelledby="rules-title">
         <div class="modal-header">
-          <h2>📜 호수의 어부들 : 활동 규칙 설명</h2>
-          <button class="close-btn" id="btn-close-rules-x">×</button>
+          <h2 id="rules-title">활동 규칙</h2>
+          <button class="close-btn" id="btn-close-rules-x" aria-label="닫기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
         </div>
-        <div class="modal-body" style="max-height: 70vh; overflow-y: auto; padding-right: 8px;">
-          
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 20px; margin-bottom: 20px;">
-            <div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); padding: 18px; border-radius: 12px;">
-              <h3 style="color: #1d4ed8; margin-bottom: 12px; display:flex; align-items:center; gap:8px;">🐠 1. 호수와 물고기 (자연 자원)</h3>
-              <ul style="padding-left: 18px; line-height: 1.6; color: #334155; font-size: 0.92rem;">
-                <li>호수의 초기 물고기 수는 <strong>모둠 수 × 30마리</strong>로 계산하되 환경 수용력 200마리를 넘지 않습니다(예: 5모둠이면 150마리, 8모둠이면 200마리).</li>
-                <li>호수의 환경 수용력은 <strong>200마리</strong>입니다. 번식 후 개체수는 200마리를 넘지 않습니다.</li>
-                <li><strong>번식 단계 (턴 종료 시)</strong>: 어획 후 호수에 남은 물고기는 스스로 번식하여 <strong>80%가 증가</strong>합니다.</li>
+        <div class="modal-body doc-body">
+          <div class="rules-grid">
+            <section class="rule-block">
+              <h3><span class="rule-num">1</span>호수와 물고기</h3>
+              <ul>
+                <li>처음 물고기 수는 <strong>모둠 수 × 30마리</strong>이고, 환경 수용력 200마리를 넘지 않아요(5모둠이면 150마리, 8모둠이면 200마리).</li>
+                <li>호수의 환경 수용력은 <strong>200마리</strong>예요. 번식한 뒤에도 200마리를 넘지 않아요.</li>
+                <li><strong>번식(턴이 끝날 때)</strong>: 잡고 남은 물고기가 스스로 번식해 <strong>80% 늘어나요</strong>.</li>
               </ul>
-            </div>
+            </section>
 
-            <div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); padding: 18px; border-radius: 12px;">
-              <h3 style="color: #92400e; margin-bottom: 12px; display:flex; align-items:center; gap:8px;">🚢 2. 어부들의 출항 (개별 선택)</h3>
-              <ul style="padding-left: 18px; line-height: 1.6; color: #334155; font-size: 0.92rem;">
-                <li>각 모둠은 매 턴 호수에 출항시킬 배의 개수를 결정합니다.</li>
-                <li>선택 가능한 척수: <strong>1척, 2척, 3척</strong> 중 하나</li>
-                <li>출항 척수가 많을수록 모둠이 얻는 1차 기대 이익이 커집니다.</li>
+            <section class="rule-block">
+              <h3><span class="rule-num">2</span>어부들의 출항</h3>
+              <ul>
+                <li>모둠은 매 턴 호수에 내보낼 배의 수를 정해요.</li>
+                <li>고를 수 있는 척수: <strong>1척, 2척, 3척</strong> 중 하나</li>
+                <li>배를 많이 낼수록 모둠이 얻는 당장의 이익이 커져요.</li>
               </ul>
-            </div>
+            </section>
+
+            <section class="rule-block">
+              <h3><span class="rule-num">3</span>어획량 나누기</h3>
+              <ul>
+                <li><strong>배 1척당 기본 어획량은 5마리</strong>예요.</li>
+                <li>출항한 배가 많을수록 호수가 붐비고 경쟁이 심해져 전체 포획 효율에 영향을 줄 수 있어요.</li>
+                <li>호수의 물고기가 모든 배가 잡으려는 양보다 적으면, <strong>남은 물고기를 출항한 배 수에 비례해 나눠요</strong>.</li>
+              </ul>
+            </section>
+
+            <section class="rule-block">
+              <h3><span class="rule-num">4</span>9턴 정책 전환</h3>
+              <ul>
+                <li><strong>1~3턴 자유 방임</strong>: 어떤 법도 없어요. 최대 3척까지 자유롭게 출항해요.</li>
+                <li><strong>4~6턴 자율 협약</strong>: 모둠끼리 1척만 내자고 약속해요(강제력 없음).</li>
+                <li><strong>7~9턴 정부 규제와 감시 실패</strong>: 법정 출항 한도(1~2척)를 어길 수 있고, 실제 척수는 결과에서 가려져요. 무작위 감시나 교사의 직접 조사로 <strong>적발된 모둠만</strong> 초과 1척당 7점의 벌금을 내요.</li>
+              </ul>
+            </section>
           </div>
-
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 20px; margin-bottom: 15px;">
-            <div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); padding: 18px; border-radius: 12px;">
-              <h3 style="color: #047857; margin-bottom: 12px; display:flex; align-items:center; gap:8px;">💰 3. 어획량 분배 (어획 규칙)</h3>
-              <ul style="padding-left: 18px; line-height: 1.6; color: #334155; font-size: 0.92rem;">
-                <li><strong>배 1척당 기본 어획량은 5마리</strong>입니다.</li>
-                <li>출항한 총 척수가 늘어날수록 호수 내의 혼잡 및 경쟁으로 인해 전체적인 포획 효율성이 영향받을 수 있습니다.</li>
-                <li>만약 호수의 물고기 총량이 출항한 배들의 총 어획 요구량보다 부족하면, <strong>물고기는 출항한 배 척수에 비례하여 분배</strong>됩니다.</li>
-              </ul>
-            </div>
-
-            <div style="background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.06); padding: 18px; border-radius: 12px;">
-              <h3 style="color: #6d28d9; margin-bottom: 12px; display:flex; align-items:center; gap:8px;">⚖️ 4. 9턴 자동 정책 전환</h3>
-              <ul style="padding-left: 18px; line-height: 1.6; color: #334155; font-size: 0.92rem;">
-                <li><strong>1~3턴 자유 방임</strong>: 어떤 법도 없습니다. 최대 3척까지 자유 출항합니다.</li>
-                <li><strong>4~6턴 자율 협약</strong>: 모둠들 간 1척만 출항하자는 도덕적 상생 신사 약속을 맺습니다. (강제력 없음)</li>
-                <li><strong>7~9턴 정부 규제·감시 실패</strong>: 법정 출항 한도(1~2척)를 위반할 수 있으며 실제 척수는 결과에서 비공개(?) 처리됩니다. 무작위 감시 또는 교사의 직접 조사로 <strong>적발된 모둠만</strong> 초과 1척당 -7점 벌금을 뭅니다.</li>
-              </ul>
-            </div>
-          </div>
-
         </div>
         <div class="modal-footer">
-          <button class="btn btn-primary btn-full" id="btn-close-rules">규칙 확인 완료 🚢</button>
+          <button class="btn btn-primary btn-full" id="btn-close-rules">닫기</button>
         </div>
       </div>
     </div>
 
-    <!-- 5. FINAL RESULT SCREEN -->
+    <!-- 5. 최종 결과 -->
     <section id="result-screen" class="screen">
-      <div class="result-card glass">
-        <div id="phase-comparison" class="phase-comparison"></div>
+      <div class="result-card">
         <div class="result-header">
-          <h1>🏆 시뮬레이션 최종 결과 분석</h1>
-          <p class="subtitle" id="result-game-meta">총 9턴 진행 / 최종 호수 상태: 고갈</p>
+          <h1>최종 결과</h1>
+          <p class="subtitle" id="result-game-meta">총 9턴 진행</p>
         </div>
+
+        <div id="phase-comparison" class="phase-comparison"></div>
 
         <div class="result-dashboard">
-          
-          <!-- Lake State Outcome -->
-          <div class="result-stat-card border-accent text-center">
-            <h3>최종 호수 물고기</h3>
+          <div class="result-stat-card result-lake">
+            <h3>마지막 호수</h3>
             <span class="result-stat-large" id="result-final-fish">0.0마리</span>
-            <p class="result-stat-sub text-danger" id="result-lake-destiny">호수가 완전히 메말랐습니다 (고갈)</p>
+            <p class="result-stat-sub" id="result-lake-destiny"></p>
           </div>
-
-          <!-- Total Revenue -->
-          <div class="result-stat-card text-center">
-            <h3>사회 전체 누적 수익</h3>
-            <span class="result-stat-large" id="result-total-profit">0마리 분</span>
-            <p class="result-stat-sub" id="result-avg-profit">모둠 평균: 0마리</p>
+          <div class="result-stat-card result-profit">
+            <h3>모든 모둠의 점수 합</h3>
+            <span class="result-stat-large" id="result-total-profit">0점</span>
+            <p class="result-stat-sub" id="result-avg-profit">모둠 평균 0점</p>
           </div>
-
-          <!-- Extremes -->
-          <div class="result-stat-card">
-            <h3>포획 통계</h3>
+          <div class="result-stat-card result-extremes">
+            <h3>출항 기록</h3>
             <ul class="stats-list">
-              <li>
-                <span class="stat-li-label">🦈 가장 많이 출항한 모둠</span>
-                <span class="stat-li-val text-danger" id="result-most-departed">5모둠 (18척)</span>
-              </li>
-              <li>
-                <span class="stat-li-label">🕊️ 가장 적게 출항한 모둠</span>
-                <span class="stat-li-val text-success" id="result-least-departed">3모둠 (6척)</span>
-              </li>
-              <li>
-                <span class="stat-li-label">⬇️ 총 출항이 가장 적은 턴</span>
-                <span class="stat-li-val" id="result-most-cooperative-turn">2턴 (총 5척 출항)</span>
-              </li>
-              <li>
-                <span class="stat-li-label">⬆️ 총 출항이 가장 많은 턴</span>
-                <span class="stat-li-val text-danger" id="result-most-greedy-turn">4턴 (총 15척 출항)</span>
-              </li>
+              <li><span class="stat-li-label">가장 많이 출항한 모둠</span><span class="stat-li-val" id="result-most-departed">-</span></li>
+              <li><span class="stat-li-label">가장 적게 출항한 모둠</span><span class="stat-li-val" id="result-least-departed">-</span></li>
+              <li><span class="stat-li-label">총 출항이 가장 적은 턴</span><span class="stat-li-val" id="result-most-cooperative-turn">-</span></li>
+              <li><span class="stat-li-label">총 출항이 가장 많은 턴</span><span class="stat-li-val" id="result-most-greedy-turn">-</span></li>
             </ul>
           </div>
-
         </div>
 
-        <!-- Leaderboard (Rankings) -->
         <div class="leaderboard-section">
-          <h2>📊 모둠별 최종 누적 수익 순위</h2>
-          <div class="leaderboard-grid" id="leaderboard-container">
-            <!-- Dynamically injected leaderboard items -->
-          </div>
+          <h2>모둠별 누적 점수</h2>
+          <div class="leaderboard-grid" id="leaderboard-container"></div>
         </div>
 
-        <!-- Discussion Questions -->
         <div class="discussion-section">
-          <h2>💬 수업용 토론 질문 (시장 실패와 제도 설계)</h2>
+          <h2>토론 질문</h2>
           <div class="discussion-grid">
             <div class="question-card">
-              <span class="q-num">Q1</span>
-              <p>각 모둠의 개별적인 배 출항 선택은 자신의 수익을 최대화하기 위한 <strong>합리적인 선택</strong>이었습니까? 그 결과 나타난 사회 전체의 결과는 바람직한가요?</p>
+              <span class="q-num">1</span>
+              <p>각 모둠이 배를 몇 척 낼지 정한 것은 자기 수익을 가장 크게 하려는 <strong>합리적인 선택</strong>이었나요? 그 선택이 모여 생긴 결과는 사회 전체에 바람직한가요?</p>
             </div>
             <div class="question-card">
-              <span class="q-num">Q2</span>
-              <p>만약 호수의 물고기가 완전히 고갈되었다면, 그 <strong>비극의 책임</strong>은 어떤 모둠에 있습니까? 아니면 게임의 구조(제도의 부재)에 있습니까?</p>
+              <span class="q-num">2</span>
+              <p>호수의 물고기가 완전히 고갈되었다면, 그 <strong>비극의 책임</strong>은 어느 모둠에 있나요? 아니면 제도가 없었던 게임의 구조에 있나요?</p>
             </div>
             <div class="question-card">
-              <span class="q-num">Q3</span>
-              <p><strong>자율 협약(약속)</strong>이 맺어졌을 때, 왜 누군가는 배신을 선택했습니까? 이를 막기 위해 <strong>정부 규제</strong>나 <strong>감시 제도</strong>, 혹은 <strong>공동체 내부 규범</strong> 중 무엇이 효과적이었나요?</p>
+              <span class="q-num">3</span>
+              <p><strong>자율 협약(약속)</strong>을 맺었을 때 왜 누군가는 배신을 선택했나요? 이를 막는 데 <strong>정부 규제</strong>, <strong>감시 제도</strong>, <strong>공동체 내부 규범</strong> 중 무엇이 효과적이었나요?</p>
             </div>
             <div class="question-card">
-              <span class="q-num">Q4</span>
-              <p>현실 세계에서 이와 유사한 <strong>'공유지의 비극'</strong> 현상에는 무엇이 있을까요? (예: 지구 온난화, 남획, 공공시설 훼손, 도로 정체 등)</p>
+              <span class="q-num">4</span>
+              <p>현실 세계에서 이와 비슷한 <strong>공유지의 비극</strong>에는 무엇이 있을까요? (예: 지구 온난화, 남획, 공공시설 훼손, 도로 정체)</p>
             </div>
           </div>
         </div>
 
-        <div class="result-actions" style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
-          <button class="btn btn-outline" id="btn-restart-keep-settings">
-            🔄 이전 설정으로 다시 게임하기
-          </button>
-          <button class="btn btn-primary" id="btn-restart-fresh">
-            ⚙️ 설정 화면으로 돌아가기
-          </button>
+        <div class="result-actions">
+          <button class="btn btn-secondary btn-large" id="btn-restart-keep-settings">같은 설정으로 다시 하기</button>
+          <button class="btn btn-primary btn-large" id="btn-restart-fresh">설정 화면으로</button>
         </div>
       </div>
     </section>
@@ -552,9 +479,9 @@
 
   <aside id="projector-controls" class="projector-controls hidden" aria-label="학생 화면 제어">
     <span id="projector-page-status" aria-live="polite">학생 화면 연결 중</span>
-    <button type="button" class="btn btn-outline" id="btn-projector-prev">◀ 이전</button>
-    <button type="button" class="btn btn-primary" id="btn-projector-next">다음 ▶</button>
-    <button type="button" class="btn btn-outline" id="btn-projector-focus">학생 창 보기</button>
+    <button type="button" class="btn btn-sm btn-secondary" id="btn-projector-prev">이전</button>
+    <button type="button" class="btn btn-sm btn-secondary" id="btn-projector-next">다음</button>
+    <button type="button" class="btn btn-sm btn-ghost" id="btn-projector-focus">학생 창 보기</button>
   </aside>
   <script src="projector-styles.js"></script>
   <script src="app.js"></script>
