@@ -34,7 +34,7 @@
           <ol class="setup-journey" aria-label="9턴 수업 진행">
             <li data-phase="laissez"><span class="journey-turns">1–3턴</span><strong>자유 방임</strong><small>제한 없이 각자 정해요</small></li>
             <li data-phase="agreement"><span class="journey-turns">4–6턴</span><strong>자율 협약</strong><small>함께 약속하지만 강제력은 없어요</small></li>
-            <li data-phase="regulation"><span class="journey-turns">7–9턴</span><strong>정부 규제</strong><small>한도를 넘기면 적발될 때 벌금</small></li>
+            <li data-phase="regulation"><span class="journey-turns">7–9턴</span><strong>정부 규제</strong><small>한도를 넘겼다가 적발되면 벌금</small></li>
           </ol>
         </div>
 
@@ -60,7 +60,7 @@
               </select>
             </div>
 
-            <p id="setup-lesson-description" class="setup-note">세 정책을 같은 초기 호수에서 비교해요. 4턴과 7턴에 물고기를 처음 수로 되돌려 새 실험을 시작하고, 모둠 점수는 이어서 쌓여요.</p>
+            <p id="setup-lesson-description" class="setup-note">세 정책을 같은 초기 호수에서 비교해요. 4턴과 7턴에 물고기를 처음 마리 수로 되돌려 새 실험을 시작하고, 모둠 점수는 이어서 쌓여요.</p>
 
             <div class="setup-actions">
               <button type="button" class="btn btn-primary btn-large btn-full" id="btn-start-game">수업 시작하기</button>
@@ -298,7 +298,7 @@
             이제부터 정부가 개입합니다. 모든 모둠의 법정 출항 한도는 <strong id="regulation-modal-max">1척</strong>입니다.
             결과 발표 때 각 모둠이 실제로 낸 척수는 <strong>공개하지 않으며</strong>, 한도를 넘긴 모둠이라도 <strong>적발되지 않으면 벌금을 내지 않습니다.</strong>
           </blockquote>
-          <p class="modal-note">일부 모둠만 무작위로 적발되어 공개돼요. 적발된 모둠은 초과 1척당 <strong>7점</strong>을 벌금으로 내요. 교사가 결과에서 직접 조사한 모둠도 그때 벌금이 적용돼요.</p>
+          <p class="modal-note">일부 모둠만 무작위로 적발되어 공개돼요. 적발된 모둠은 초과 1척당 <strong>7점</strong>을 벌금으로 내요. 교사가 결과에서 직접 조사해 적발한 모둠도 그때 벌금을 내요.</p>
         </div>
         <div class="modal-footer">
           <button class="btn btn-primary btn-full btn-large" id="btn-close-regulation">규제 단계 시작하기</button>
@@ -316,7 +316,7 @@
         <div class="modal-body doc-body">
           <section class="doc-section">
             <h3>수업 목표</h3>
-            <p>개인의 단기적 이익(합리적 선택)이 사회적 최선과 충돌하여 모두를 파멸로 이끄는 <strong>공유지의 비극(시장 실패)</strong>을 직접 체험해요. 이를 막고 호수를 함께 지키기 위한 <strong>정책 대안(자율 약속, 정부 규제)</strong>이 얼마나 효과가 있는지 토론으로 밝혀요.</p>
+            <p>각자에게는 합리적인 선택(단기 이익)이 사회 전체에는 최선이 아니어서 결국 모두가 망하는 <strong>공유지의 비극(시장 실패)</strong>을 직접 겪어 봐요. 그리고 호수를 함께 지키기 위한 <strong>정책 대안</strong>인 자율 약속과 정부 규제가 얼마나 효과가 있는지 토론으로 밝혀요.</p>
           </section>
 
           <section class="doc-section">
@@ -326,17 +326,17 @@
               <li data-phase="laissez">
                 <span class="doc-step-turns">1–3턴</span>
                 <div><strong>자유 방임: 시장 실패 경험</strong>
-                <p>제한 없이 진행해요. 모둠들은 경쟁적으로 배 3척씩(최대 포획) 출항시키고, 호수는 빠르게 황폐해져 첫 비극을 경험해요.</p></div>
+                <p>제한 없이 진행해요. 모둠들은 서로 더 잡으려고 배를 3척씩(최대 포획) 내보내고, 호수가 빠르게 황폐해지면서 첫 비극을 겪어요.</p></div>
               </li>
               <li data-phase="agreement">
                 <span class="doc-step-turns">4–6턴</span>
                 <div><strong>자율 협약: 협상과 배신</strong>
-                <p>4턴이 시작되면 자율 협약 안내가 자동으로 떠요. 협상 타이머(3분)를 켜고 모둠 대표들이 모여 "모두를 위해 1척씩만 출항하자"고 약속해요. 누군가 자기 이득을 위해 몰래 약속을 어기면 협약이 깨지는 불신을 직접 겪어요.</p></div>
+                <p>4턴이 시작되면 자율 협약 안내가 자동으로 떠요. 협상 타이머(3분)를 켜고 모둠 대표들이 모여 "모두를 위해 1척씩만 출항하자"고 약속해요. 누군가 자기 이득을 위해 몰래 약속을 어기면 협약이 깨지고, 서로 믿지 못하게 되는 상황을 직접 겪어요.</p></div>
               </li>
               <li data-phase="regulation">
                 <span class="doc-step-turns">7–9턴</span>
                 <div><strong>정부 규제와 감시 실패: 제도 보완</strong>
-                <p>7턴이 시작되면 정부 규제 안내가 자동으로 떠요. 법정 출항 한도(1~2척, 교사가 조절)를 어길 수는 있지만, 실제 척수는 결과에서 가려지고 일부만 무작위로 적발돼요. <strong>적발된 모둠만</strong> 초과 1척당 7점의 벌금을 내요. 규제만으로는 부족하고 감시(적발)가 뒷받침되어야 제도가 효과를 낸다는 점을 보여 줘요.</p></div>
+                <p>7턴이 시작되면 정부 규제 안내가 자동으로 떠요. 법정 출항 한도(1~2척, 교사가 조절)를 어길 수는 있지만, 실제 척수는 결과에서 가려지고 일부만 무작위로 적발돼요. <strong>적발된 모둠만</strong> 초과 1척당 7점의 벌금을 내요. 규제만으로는 부족하고, 감시로 실제 적발할 수 있어야 제도가 효과를 낸다는 점을 보여 줘요.</p></div>
               </li>
             </ol>
           </section>
@@ -345,8 +345,8 @@
             <h3>단축키와 편의 기능</h3>
             <dl class="doc-keys">
               <dt><kbd>H</kbd> 또는 <kbd>ㅗ</kbd></dt><dd>듀얼 화면에서 교사용 창의 선택 가림막을 켜고 꺼요.</dd>
-              <dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></dt><dd>누르지 않아도 순서대로 척수가 입력되고 다음 모둠으로 넘어가요. <kbd>Backspace</kbd>는 방금 입력을 지워요.</dd>
-              <dt>선택 정정</dt><dd>단일 화면에서는 값이 학생에게도 보이므로 가린 채로 둬요. 모둠 이름을 누르고 숫자를 다시 입력해 고쳐요. 값 확인은 듀얼 화면의 교사용 창에서 해요.</dd>
+              <dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></dt><dd>화면 버튼을 누르지 않아도 순서대로 척수가 입력되고 다음 모둠으로 넘어가요. <kbd>Backspace</kbd>는 방금 입력을 지워요.</dd>
+              <dt>선택 정정</dt><dd>단일 화면에서는 값이 학생에게도 보이니까 가린 채로 둬요. 모둠 이름을 누르고 숫자를 다시 입력해 고쳐요. 값 확인은 듀얼 화면의 교사용 창에서 해요.</dd>
               <dt>학생 화면</dt><dd>화면 오른쪽 위의 <strong>학생 화면 열기</strong>를 누르면 입력 패널이 없는 학생용 창이 열려요. 프로젝터 쪽 화면으로 옮긴 뒤 F11로 전체 화면을 켜요.</dd>
             </dl>
           </section>
@@ -388,7 +388,7 @@
               <h3><span class="rule-num">3</span>어획량 나누기</h3>
               <ul>
                 <li><strong>배 1척당 기본 어획량은 5마리</strong>예요.</li>
-                <li>출항한 총 척수가 늘어날수록 호수 안의 혼잡과 경쟁으로 전체 포획 효율이 영향을 받을 수 있어요.</li>
+                <li>출항한 배가 많을수록 호수가 붐비고 경쟁이 심해져 전체 포획 효율에 영향을 줄 수 있어요.</li>
                 <li>호수의 물고기가 모든 배가 잡으려는 양보다 적으면, <strong>남은 물고기를 출항한 배 수에 비례해 나눠요</strong>.</li>
               </ul>
             </section>
@@ -451,11 +451,11 @@
           <div class="discussion-grid">
             <div class="question-card">
               <span class="q-num">1</span>
-              <p>각 모둠의 개별적인 배 출항 선택은 자신의 수익을 최대화하기 위한 <strong>합리적인 선택</strong>이었나요? 그 결과 나타난 사회 전체의 결과는 바람직한가요?</p>
+              <p>각 모둠이 배를 몇 척 낼지 정한 것은 자기 수익을 가장 크게 하려는 <strong>합리적인 선택</strong>이었나요? 그 선택이 모여 생긴 결과는 사회 전체에 바람직한가요?</p>
             </div>
             <div class="question-card">
               <span class="q-num">2</span>
-              <p>호수의 물고기가 완전히 고갈되었다면, 그 <strong>비극의 책임</strong>은 어느 모둠에 있나요? 아니면 게임의 구조(제도의 부재)에 있나요?</p>
+              <p>호수의 물고기가 완전히 고갈되었다면, 그 <strong>비극의 책임</strong>은 어느 모둠에 있나요? 아니면 제도가 없었던 게임의 구조에 있나요?</p>
             </div>
             <div class="question-card">
               <span class="q-num">3</span>

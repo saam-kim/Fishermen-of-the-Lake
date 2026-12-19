@@ -537,7 +537,7 @@ function applyPhaseForTurn(turn) {
   }
 
   document.getElementById('active-policy-display').textContent = polDisp + (state.lessonMode === 'comparison' ? ', 독립 호수 비교' : '');
-  document.getElementById('depletion-guidance').textContent = state.lessonMode === 'comparison' ? '이번 실험의 호수는 고갈됐어요. 다음 정책 실험(4턴, 7턴)은 같은 처음 물고기 수로 다시 시작해요.' : '고갈된 호수는 되돌아오지 않아요. 계속 관찰하거나 토론 후 끝내세요. 정책 비교는 설정에서 새 수업으로 시작할 수 있어요.';
+  document.getElementById('depletion-guidance').textContent = state.lessonMode === 'comparison' ? '이번 실험의 호수는 고갈됐어요. 다음 정책 실험(4턴, 7턴)은 처음과 같은 물고기 수로 다시 시작해요.' : '고갈된 호수는 되돌아오지 않아요. 계속 관찰하거나 토론 후 끝내세요. 정책 비교는 설정에서 새 수업으로 시작할 수 있어요.';
   renderTeamInputs();
 }
 
@@ -879,7 +879,7 @@ function renderTeamInputs() {
     // but are marked as fine-risk (they get fined at turn execution instead of being blocked)
     const regMax = isRegulationPhase(state.currentTurn) ? state.policyParams.regulationMaxBoats : null;
     const fineClass = (v) => (regMax !== null && v > regMax) ? ' fine-risk' : '';
-    const fineTitle = (v) => (regMax !== null && v > regMax) ? ` title="규제 위반: 적발 시 벌금 -${(v - regMax) * REGULATION_FINE_PER_BOAT}점"` : '';
+    const fineTitle = (v) => (regMax !== null && v > regMax) ? ` title="한도 초과: 적발되면 벌금 ${(v - regMax) * REGULATION_FINE_PER_BOAT}점"` : '';
 
     row.innerHTML = `
       <div class="team-name-badge">
@@ -1292,7 +1292,7 @@ function showTurnResultModal(hist) {
     `<span class="flow-label">잡고 남은 물고기</span><span class="flow-value">${formatValue(hist.remainBeforeReproduction)}마리</span>`;
   const potential = hist.remainBeforeReproduction * state.reproductionRate / 100;
   document.getElementById('modal-detail-repro').innerHTML = potential > hist.reproducedCount + 0.05
-    ? `<span class="flow-label">번식</span><span class="flow-value">+${formatValue(hist.reproducedCount)}마리</span><span class="flow-note">번식 가능량은 ${formatValue(potential)}마리지만 수용력 ${LAKE_CAPACITY}마리 제한으로 실제 ${formatValue(hist.reproducedCount)}마리만 늘었어요.</span>`
+    ? `<span class="flow-label">번식</span><span class="flow-value">+${formatValue(hist.reproducedCount)}마리</span><span class="flow-note">${formatValue(potential)}마리까지 번식할 수 있었지만, 수용력 ${LAKE_CAPACITY}마리를 넘을 수 없어 실제로는 ${formatValue(hist.reproducedCount)}마리만 늘었어요.</span>`
     : `<span class="flow-label">번식</span><span class="flow-value">+${formatValue(hist.reproducedCount)}마리</span><span class="flow-note">남은 물고기의 ${state.reproductionRate}%가 번식했어요.</span>`;
   document.getElementById('modal-detail-next').innerHTML =
     `<span class="flow-label">다음 턴 시작</span><span class="flow-value">${formatValue(hist.nextTurnStartFish)}마리</span>`;
@@ -1457,7 +1457,7 @@ function triggerGameOver() {
   state.isGameOver = true;
   
   // Metadata mapping
-  document.getElementById('result-game-meta').textContent = `${state.history.length}턴 진행, 마지막 호수는 ${state.fishCount <= 0 ? '고갈됐어요' : '남아 있어요'}`;
+  document.getElementById('result-game-meta').textContent = `${state.history.length}턴 진행, ${state.fishCount <= 0 ? '호수가 고갈됐어요' : '호수에 물고기가 남아 있어요'}`;
   
   // Final fish
   const finalFishDisp = document.getElementById('result-final-fish');
@@ -1605,7 +1605,7 @@ document.getElementById('btn-restart-fresh').addEventListener('click', () => {
 });
 
 document.getElementById('btn-home-icon').addEventListener('click', () => {
-  if (confirm("모둠 설정 화면으로 돌아갈까요? 현재 진행 기록은 자동 저장되며, 필요하면 '이전 수업 이어하기'로 다시 열 수 있습니다.")) {
+  if (confirm("수업 설정 화면으로 돌아갈까요? 지금까지의 기록은 저장돼 있어서 '이전 수업 이어하기'로 다시 열 수 있어요.")) {
     saveGameState();
     showScreen('setup-screen');
     updateResumeButton();
@@ -1739,7 +1739,7 @@ function csvCell(value) {
 
 function exportHistoryCsv() {
   if (!state.history.length) {
-    alert('저장할 턴 기록이 없습니다.');
+    alert('아직 저장할 기록이 없어요. 첫 턴을 실행한 뒤 다시 눌러 주세요.');
     return;
   }
 
@@ -2120,7 +2120,7 @@ function renderPhaseComparison() {
   const labels = ['자유 방임', '자율 협약', '정부 규제'];
   const phases = ['laissez', 'agreement', 'regulation'];
   const panel = document.getElementById('phase-comparison');
-  panel.innerHTML = `<h2>정책별로 호수는 어떻게 됐나요</h2><p>${state.lessonMode === 'comparison' ? `세 단계 모두 ${state.initialFish}마리에서 시작했어요. 모둠의 선택과 무작위 적발도 결과에 영향을 줘요.` : '앞 단계의 호수가 그대로 이어진 연속 실험이에요. 같은 처음 조건에서 비교한 것이 아니에요.'}</p>`;
+  panel.innerHTML = `<h2>정책별로 호수는 어떻게 됐나요</h2><p>${state.lessonMode === 'comparison' ? `세 단계 모두 ${state.initialFish}마리에서 시작했어요. 모둠의 선택과 무작위 적발도 결과에 영향을 줘요.` : '앞 단계의 호수가 그대로 이어진 연속 실험이에요. 처음 조건이 같은 비교는 아니에요.'}</p>`;
   const grid = document.createElement('div'); grid.className = 'phase-summary-grid';
   phases.forEach((phase, index) => {
     const history = state.history.filter(h => h.phase === phase);
