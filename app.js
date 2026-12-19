@@ -552,7 +552,6 @@ function adjustStep(inputId, step, min, max) {
 }
 
 // 6. INITIAL SETUP
-document.getElementById('btn-open-guide').addEventListener('click', openGuideModal);
 document.getElementById('btn-open-rules').addEventListener('click', openRulesModal);
 document.getElementById('setup-form').addEventListener('submit', event => event.preventDefault());
 function updateSetupPreview() {
@@ -567,8 +566,6 @@ document.getElementById('btn-close-result').addEventListener('click', closeModal
 document.getElementById('btn-next-turn').addEventListener('click', closeModal);
 document.getElementById('btn-close-agreement').addEventListener('click', closeAgreementModal);
 document.getElementById('btn-close-regulation').addEventListener('click', closeRegulationModal);
-document.getElementById('btn-close-guide-x').addEventListener('click', closeGuideModal);
-document.getElementById('btn-close-guide').addEventListener('click', closeGuideModal);
 document.getElementById('btn-close-rules-x').addEventListener('click', closeRulesModal);
 document.getElementById('btn-close-rules').addEventListener('click', closeRulesModal);
 document.getElementById('btn-resume-game').addEventListener('click', () => {
@@ -1396,15 +1393,6 @@ function closeAgreementModal() {
   updateProjectorView();
 }
 
-// Guide Modal Controls
-function openGuideModal() {
-  showModal('guide-modal');
-}
-function closeGuideModal() {
-  document.getElementById('guide-modal').classList.remove('active');
-  updateProjectorView();
-}
-
 // Rules Modal Controls
 function openRulesModal() {
   showModal('rules-modal');
@@ -2036,6 +2024,7 @@ function syncProjectorDOM() {
     const clonedRules = mainRulesModal.cloneNode(true);
     clonedRules.id = 'projector-rules-modal';
     clonedRules.classList.add('active');
+    clonedRules.querySelectorAll('.teacher-only').forEach(element => element.remove());
     const closeBtn = clonedRules.querySelector('.close-btn');
     if (closeBtn) closeBtn.remove();
     const footer = clonedRules.querySelector('.modal-footer');
