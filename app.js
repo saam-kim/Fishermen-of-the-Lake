@@ -212,7 +212,7 @@ function restoreSnapshot(snapshot, { normalizeCompletedTurn = false } = {}) {
 
   document.querySelectorAll('.modal-overlay.active').forEach(modal => modal.classList.remove('active'));
   hideElement('lake-overlay-msg');
-  document.getElementById('capacity-info-display').textContent = `수용력 ${LAKE_CAPACITY}마리 · 초기 ${state.initialFish}마리`;
+  document.getElementById('capacity-info-display').textContent = `수용력 ${LAKE_CAPACITY}마리, 처음 ${state.initialFish}마리`;
   resetTimer(timeLeft);
   applyPhaseForTurn(state.currentTurn);
   if (!state.projectorWindow || state.projectorWindow.closed) state.displayMode = 'single';
@@ -368,6 +368,17 @@ function updateFishPopulation() {
   }
 }
 
+// Water: flat health color with a soft darkening toward the lake bed.
+function paintWater(context, w, h, color) {
+  context.fillStyle = color;
+  context.fillRect(0, 0, w, h);
+  const depth = context.createLinearGradient(0, 0, 0, h);
+  depth.addColorStop(0, 'rgba(255, 255, 255, 0.06)');
+  depth.addColorStop(1, 'rgba(0, 0, 0, 0.18)');
+  context.fillStyle = depth;
+  context.fillRect(0, 0, w, h);
+}
+
 function animateLake() {
   if (!canvas || !ctx) return;
   
@@ -390,25 +401,7 @@ function animateLake() {
     waterColor = '#475569';
   }
 
-  ctx.fillStyle = waterColor;
-  ctx.fillRect(0, 0, w, h);
-
-  // Render grid lines for dynamic visual depth on main screen
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.02)';
-  ctx.lineWidth = 1;
-  const gridSize = 40;
-  for (let x = 0; x < w; x += gridSize) {
-    ctx.beginPath();
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, h);
-    ctx.stroke();
-  }
-  for (let y = 0; y < h; y += gridSize) {
-    ctx.beginPath();
-    ctx.moveTo(0, y);
-    ctx.lineTo(w, y);
-    ctx.stroke();
-  }
+  paintWater(ctx, w, h, waterColor);
 
   // Draw and update fish
   fishList.forEach(fish => {
@@ -421,24 +414,7 @@ function animateLake() {
     const pw = projectorCanvas.width;
     const ph = projectorCanvas.height;
     
-    projectorCtx.fillStyle = waterColor;
-    projectorCtx.fillRect(0, 0, pw, ph);
-    
-    // Draw grid on projector
-    projectorCtx.strokeStyle = 'rgba(255, 255, 255, 0.02)';
-    projectorCtx.lineWidth = 1;
-    for (let x = 0; x < pw; x += gridSize) {
-      projectorCtx.beginPath();
-      projectorCtx.moveTo(x, 0);
-      projectorCtx.lineTo(x, ph);
-      projectorCtx.stroke();
-    }
-    for (let y = 0; y < ph; y += gridSize) {
-      projectorCtx.beginPath();
-      projectorCtx.moveTo(0, y);
-      projectorCtx.lineTo(pw, y);
-      projectorCtx.stroke();
-    }
+    paintWater(projectorCtx, pw, ph, waterColor);
     
     // Draw fish on projector
     fishList.forEach(fish => {
@@ -518,7 +494,7 @@ function applyPhaseForTurn(turn) {
     resetTimer(180);
   }
   const comparisonNotice = state.lessonMode === 'comparison'
-    ? `정책 비교 실험: 이번 단계는 ${state.initialFish}마리에서 새로 시작합니다. 점수는 누적됩니다.` : '';
+    ? `정책 비교 실험: 이번 단계는 ${state.initialFish}마리에서 새로 시작해요. 모둠 점수는 이어서 쌓여요.` : '';
   for (const id of ['agreement-modal', 'regulation-modal']) {
     let notice = document.querySelector(`#${id} .comparison-notice`);
     if (!notice) { notice = document.createElement('p'); notice.className = 'comparison-notice alert-info'; document.querySelector(`#${id} .modal-body`).prepend(notice); }
@@ -541,15 +517,15 @@ function applyPhaseForTurn(turn) {
   let polDisp = '';
 
   if (phase === 'laissez') {
-    polDisp = '1~3턴 · 자유 방임 모드 (제한 없음)';
+    polDisp = '1~3턴 자유 방임 (제한 없음)';
   } else if (phase === 'agreement') {
-    polDisp = '4~6턴 · 자율 협약 모드 🤝';
+    polDisp = '4~6턴 자율 협약';
     if (!state.phaseAnnounced.agreement) {
       state.phaseAnnounced.agreement = true;
       openAgreementModal();
     }
   } else {
-    polDisp = '7~9턴 · 정부 규제 · 감시 실패 모드 ⚖️🔍';
+    polDisp = '7~9턴 정부 규제와 감시 실패';
     showElement('policy-settings-area');
     renderRegulationConfig();
     if (!state.phaseAnnounced.regulation) {
@@ -560,8 +536,8 @@ function applyPhaseForTurn(turn) {
     }
   }
 
-  document.getElementById('active-policy-display').textContent = polDisp + (state.lessonMode === 'comparison' ? ' · 독립 호수 비교' : '');
-  document.getElementById('depletion-guidance').textContent = state.lessonMode === 'comparison' ? '이번 실험의 호수는 고갈되었습니다. 다음 정책 실험(4·7턴)은 같은 초기 물고기로 시작합니다.' : '고갈은 되돌아오지 않습니다. 계속 관찰하거나 토론 후 종료하세요. 정책 비교는 설정에서 새 수업으로 시작할 수 있습니다.';
+  document.getElementById('active-policy-display').textContent = polDisp + (state.lessonMode === 'comparison' ? ', 독립 호수 비교' : '');
+  document.getElementById('depletion-guidance').textContent = state.lessonMode === 'comparison' ? '이번 실험의 호수는 고갈됐어요. 다음 정책 실험(4턴, 7턴)은 같은 처음 물고기 수로 다시 시작해요.' : '고갈된 호수는 되돌아오지 않아요. 계속 관찰하거나 토론 후 끝내세요. 정책 비교는 설정에서 새 수업으로 시작할 수 있어요.';
   renderTeamInputs();
 }
 
@@ -579,8 +555,13 @@ function adjustStep(inputId, step, min, max) {
 document.getElementById('btn-open-guide').addEventListener('click', openGuideModal);
 document.getElementById('btn-open-rules').addEventListener('click', openRulesModal);
 document.getElementById('setup-form').addEventListener('submit', event => event.preventDefault());
-document.getElementById('btn-teams-minus').addEventListener('click', () => adjustStep('input-teams-count', -1, 2, 8));
-document.getElementById('btn-teams-plus').addEventListener('click', () => adjustStep('input-teams-count', 1, 2, 8));
+function updateSetupPreview() {
+  const count = parseInt(document.getElementById('input-teams-count').value);
+  const preview = document.getElementById('setup-fish-preview');
+  if (preview) preview.textContent = `2~8모둠. 처음 물고기는 ${Math.min(count * FISH_PER_TEAM, LAKE_CAPACITY)}마리예요.`;
+}
+document.getElementById('btn-teams-minus').addEventListener('click', () => { adjustStep('input-teams-count', -1, 2, 8); updateSetupPreview(); });
+document.getElementById('btn-teams-plus').addEventListener('click', () => { adjustStep('input-teams-count', 1, 2, 8); updateSetupPreview(); });
 document.getElementById('btn-export-capture').addEventListener('click', () => window.print());
 document.getElementById('btn-close-result').addEventListener('click', closeModal);
 document.getElementById('btn-next-turn').addEventListener('click', closeModal);
@@ -616,7 +597,7 @@ document.getElementById('btn-start-game').addEventListener('click', () => {
   state.fishCount = scaledFish;
   state.maxFishCount = LAKE_CAPACITY;
   state.policyParams.regulationMaxBoats = 1;
-  document.getElementById('capacity-info-display').textContent = `수용력 ${LAKE_CAPACITY}마리 · 초기 ${scaledFish}마리`;
+  document.getElementById('capacity-info-display').textContent = `수용력 ${LAKE_CAPACITY}마리, 처음 ${scaledFish}마리`;
 
   state.currentTurn = 1;
   state.isGameOver = false;
@@ -631,9 +612,7 @@ document.getElementById('btn-start-game').addEventListener('click', () => {
   if (maskContainer) maskContainer.classList.remove('mask-active');
   const btnMask = document.getElementById('btn-toggle-mask');
   if (btnMask) {
-    btnMask.textContent = '🔒 비밀 입력 켜기';
-    btnMask.classList.remove('btn-secondary');
-    btnMask.classList.add('btn-warning');
+    btnMask.textContent = '가림막 켜기';
   }
 
   syncInputMaskUi();
@@ -758,14 +737,10 @@ function syncInputMaskUi() {
   container.querySelectorAll('.temp-reveal').forEach(row => row.classList.remove('temp-reveal'));
   if (state.isInputMasked) {
     container.classList.add('mask-active');
-    btn.textContent = state.displayMode === 'single' ? '🔒 단일 화면 · 값 비공개' : '🔓 비밀 입력 끄기';
-    btn.classList.remove('btn-warning');
-    btn.classList.add('btn-secondary');
+    btn.textContent = state.displayMode === 'single' ? '단일 화면: 선택 값을 가려요' : '가림막 끄기';
   } else {
     container.classList.remove('mask-active');
-    btn.textContent = '🔒 비밀 입력 켜기';
-    btn.classList.remove('btn-secondary');
-    btn.classList.add('btn-warning');
+    btn.textContent = '가림막 켜기';
   }
 }
 
@@ -818,7 +793,7 @@ function selectTeamChoice(teamIndex, value) {
       row.classList.remove('entered');
       row.classList.remove('temp-reveal'); // Reset reveal
       const layer = row.querySelector('.mask-overlay-layer');
-      if (layer) layer.textContent = '🔒 입력 대기';
+      if (layer) layer.textContent = '입력 대기';
     }
     
     // Remove pulse styling from execute button
@@ -845,8 +820,9 @@ function selectTeamChoice(teamIndex, value) {
     row.classList.add('entered');
     row.classList.remove('temp-reveal'); // Re-hide choice on new entry
     const layer = row.querySelector('.mask-overlay-layer');
-    if (layer) layer.textContent = '🔒 입력 완료';
+    if (layer) layer.textContent = '입력 완료';
   }
+  setExecuteHint('');
 
   playBeep(900, 0.05);
 
@@ -909,7 +885,7 @@ function renderTeamInputs() {
       <div class="team-name-badge">
         <span class="team-status-dot"></span>
         <span>${team.name}</span>
-        <span class="team-cumulative-score">${isRegulationPhase(state.currentTurn) ? '(누적 점수 비공개)' : `(누적: ${formatValue(team.score)}점)`}</span>
+        <span class="team-cumulative-score">${isRegulationPhase(state.currentTurn) ? '점수 비공개' : `누적 ${formatValue(team.score)}점`}</span>
       </div>
       <div class="boat-selectors-wrapper">
         <div class="boat-selectors">
@@ -922,7 +898,7 @@ function renderTeamInputs() {
           <input type="radio" name="team-choice-${team.id}" id="choice-${team.id}-3" class="boat-radio-btn" value="3">
           <label for="choice-${team.id}-3" class="boat-label${fineClass(3)}" data-val="3" data-team-index="${index}" data-choice="3"${fineTitle(3)}>3척</label>
         </div>
-        <div class="mask-overlay-layer">🔒 입력 대기</div>
+        <div class="mask-overlay-layer">입력 대기</div>
       </div>
     `;
     container.appendChild(row);
@@ -933,7 +909,7 @@ function renderTeamInputs() {
       if (rad) rad.checked = true;
       // Change label textual state
       const layer = row.querySelector('.mask-overlay-layer');
-      if (layer) layer.textContent = '🔒 입력 완료';
+      if (layer) layer.textContent = '입력 완료';
     }
   });
   
@@ -941,30 +917,30 @@ function renderTeamInputs() {
 }
 
 // Applies the lake health text/color to a given badge element based on the fish ratio
+function getLakeStatus(ratio) {
+  if (ratio > 0.7) return { key: 'good', label: '풍부함' };
+  if (ratio > 0.4) return { key: 'low', label: '줄어드는 중' };
+  if (ratio > 0.15) return { key: 'risk', label: '위험' };
+  if (ratio > 0.0) return { key: 'critical', label: '고갈 직전' };
+  return { key: 'empty', label: '고갈' };
+}
+
 function applyLakeStatusStyle(badgeEl, ratio) {
-  badgeEl.className = 'lake-header-stat-value badge';
-  if (ratio > 0.7) {
-    badgeEl.textContent = '풍부함 🌿';
-    badgeEl.classList.add('text-success');
-  } else if (ratio > 0.4) {
-    badgeEl.textContent = '감소 중 ⚠️';
-    badgeEl.classList.add('text-warning');
-  } else if (ratio > 0.15) {
-    badgeEl.textContent = '위험 🚨';
-    badgeEl.style.color = '#f97316'; // orange
-  } else if (ratio > 0.0) {
-    badgeEl.textContent = '고갈 직전 💀';
-    badgeEl.classList.add('text-danger');
-  } else {
-    badgeEl.textContent = '고갈 ☠️';
-    badgeEl.style.color = '#9ca3af'; // grey
+  const status = getLakeStatus(ratio);
+  badgeEl.className = 'lake-status';
+  badgeEl.dataset.status = status.key;
+  badgeEl.textContent = status.label;
+  const meter = document.getElementById('lake-meter-fill');
+  if (meter) {
+    meter.dataset.status = status.key;
+    meter.style.width = `${Math.min(100, Math.max(0, ratio * 100))}%`;
   }
 }
 
 const PHASE_LABELS = {
-  laissez: '🌿 자유 방임',
-  agreement: '🤝 자율 협약',
-  regulation: '⚖️🔍 정부 규제·감시'
+  laissez: '자유 방임',
+  agreement: '자율 협약',
+  regulation: '정부 규제와 감시'
 };
 
 function updateGameHeader() {
@@ -977,8 +953,10 @@ function updateGameHeader() {
 
   // Lesson progress, shown in the top header
   document.getElementById('display-phase-status').textContent = PHASE_LABELS[getPhase(state.currentTurn)];
-  const progressPct = Math.min(100, (state.currentTurn / state.maxTurns) * 100);
-  document.getElementById('lesson-progress-fill').style.width = `${progressPct}%`;
+  document.querySelectorAll('.phase-cells i').forEach((cell, index) => {
+    cell.classList.toggle('done', index + 1 < state.currentTurn);
+    cell.classList.toggle('now', index + 1 === state.currentTurn);
+  });
 
   // Update canvas fish render amount
   updateFishPopulation();
@@ -994,7 +972,7 @@ function renderHistoryTable() {
   // Reconstruct headers for team columns
   headerRow.innerHTML = `
     <th>턴</th>
-    <th>정책 모드</th>
+    <th>정책</th>
     <th>총 배 수</th>
     <th>총 포획량</th>
     <th>남은 물고기</th>
@@ -1014,9 +992,7 @@ function renderHistoryTable() {
   if (state.history.length === 0) {
     body.innerHTML = `
       <tr>
-        <td colspan="${7 + state.teamsCount}" class="text-muted text-center" style="padding: 30px;">
-          게임 진행 기록이 이곳에 저장됩니다. (수업 후 캡처 또는 인쇄 가능)
-        </td>
+        <td colspan="${7 + state.teamsCount}" class="table-empty">첫 턴을 실행하면 여기에 기록이 쌓여요.</td>
       </tr>
     `;
     return;
@@ -1026,18 +1002,18 @@ function renderHistoryTable() {
     const tr = document.createElement('tr');
     
     // Formatting Phase name
-    let polName = '🌿 자유 방임';
-    if (hist.phase === 'agreement') polName = '🤝 자율 협약';
-    if (hist.phase === 'regulation') polName = `⚖️ 정부 규제(${hist.regulationMaxBoats}척, 적발 시 -${REGULATION_FINE_PER_BOAT}점)·🔍 감시 실패`;
+    let polName = '자유 방임';
+    if (hist.phase === 'agreement') polName = '자율 협약';
+    if (hist.phase === 'regulation') polName = `정부 규제 <small>한도 ${hist.regulationMaxBoats}척</small>`;
 
     tr.innerHTML = `
       <td><strong>${hist.turn}</strong></td>
-      <td><span class="text-sm">${polName}</span></td>
+      <td><span class="phase-tag" data-phase="${hist.phase}">${polName}</span></td>
       <td>${hist.totalBoats}척</td>
-      <td class="text-warning">${formatValue(hist.totalCaptured)}마리</td>
+      <td>${formatValue(hist.totalCaptured)}마리</td>
       <td>${formatValue(hist.remainBeforeReproduction)}마리</td>
-      <td class="text-success">+${formatValue(hist.reproducedCount)}마리</td>
-      <td class="text-success" style="background: rgba(255,255,255,0.02)"><strong>${formatValue(hist.nextTurnStartFish)}마리</strong></td>
+      <td>+${formatValue(hist.reproducedCount)}마리</td>
+      <td><strong>${formatValue(hist.nextTurnStartFish)}마리</strong></td>
     `;
 
     // Individual team columns
@@ -1052,22 +1028,17 @@ function renderHistoryTable() {
         if (hist.phase === 'regulation' && !teamHist.revealed) {
           td.innerHTML = `
             <div class="anonymous-box">
-              <span class="text-muted">? (비밀)</span>
-              <button class="btn-inspect" data-history-turn="${hist.turn}" data-team-id="${t.id}">🔍 조사</button>
+              <span>비공개</span>
+              <button class="btn-inspect" data-history-turn="${hist.turn}" data-team-id="${t.id}">조사</button>
             </div>
-            <span class="text-sm text-muted">+?</span>
           `;
         } else {
           // Normal display or revealed monitoring
-          let badgeHtml = `${teamHist.choice}척`;
-
-          badgeHtml = `⛵ ${teamHist.choice}척`;
-
-          const penaltyText = teamHist.penalty > 0 ? `<br><span class="text-sm text-danger">벌금-${teamHist.penalty}</span>` : '';
+          const penaltyText = teamHist.penalty > 0 ? `<span class="cell-fine">벌금 ${teamHist.penalty}점</span>` : '';
 
           td.innerHTML = `
-            ${badgeHtml}<br>
-            <span class="text-sm text-success">+${formatValue(teamHist.captured)}</span>${penaltyText}
+            ${teamHist.choice}척
+            <span class="cell-sub">+${formatValue(teamHist.captured)}마리</span>${penaltyText}
           `;
         }
       } else {
@@ -1113,7 +1084,7 @@ document.getElementById('btn-execute-turn').addEventListener('click', () => {
   // 1. Verify inputs
   const unentered = state.teams.filter(t => t.currentChoice === null);
   if (unentered.length > 0) {
-    alert(`아직 선택이 입력되지 않은 모둠이 있습니다:\n${unentered.map(t => t.name).join(', ')}`);
+    setExecuteHint(`아직 입력하지 않은 모둠이 있어요: ${unentered.map(t => t.name).join(', ')}`);
     // Focus the first unentered team
     const firstUnenteredIdx = state.teams.findIndex(t => t.currentChoice === null);
     if (firstUnenteredIdx !== -1) setFocusedTeam(firstUnenteredIdx);
@@ -1289,56 +1260,42 @@ document.getElementById('btn-execute-turn').addEventListener('click', () => {
   }
 });
 
+function setExecuteHint(message) {
+  const hint = document.getElementById('execute-hint');
+  if (hint) hint.textContent = message;
+}
+
 // 10. MODAL HANDLING
 function showTurnResultModal(hist) {
   projectorPage = 0;
   document.getElementById('modal-turn-num').textContent = hist.turn;
   
-  // Calculate lake health gauge parameters
+  // Lake health gauge
   const ratio = hist.nextTurnStartFish / state.maxFishCount;
-  let pct = Math.min(100, Math.max(0, ratio * 100));
-  let gaugeClass = 'healthy';
-  let gaugeLabel = '안정적 🌿';
-  
-  if (ratio > 0.7) {
-    gaugeClass = 'healthy';
-    gaugeLabel = '풍부함 🌿';
-  } else if (ratio > 0.4) {
-    gaugeClass = 'warning';
-    gaugeLabel = '감소 중 ⚠️';
-  } else if (ratio > 0.15) {
-    gaugeClass = 'danger';
-    gaugeLabel = '위험 수준 🚨';
-  } else if (ratio > 0.0) {
-    gaugeClass = 'danger';
-    gaugeLabel = '고갈 임박 💀';
-  } else {
-    gaugeClass = 'dead';
-    gaugeLabel = '고갈됨 ☠️';
-    pct = 0;
-  }
+  const pct = Math.min(100, Math.max(0, ratio * 100));
+  const status = getLakeStatus(ratio);
 
   document.getElementById('modal-summary-text').innerHTML = `
-    🚢 총 <span class="text-warning" style="font-size:2rem">${hist.totalBoats}척</span> 출항! 
-    물고기 <span class="text-danger" style="font-size:2rem">${formatValue(hist.totalCaptured)}마리</span> 포획!
-    
-    <div class="lake-gauge-container">
+    <p class="summary-headline">배 <b>${hist.totalBoats}척</b>이 나가 물고기 <b>${formatValue(hist.totalCaptured)}마리</b>를 잡았어요.</p>
+    <div class="lake-gauge-container" data-status="${status.key}">
       <div class="lake-gauge-label">
-        <span>호수 생태계 건강도: <strong>${formatValue(pct)}%</strong></span>
-        <span>상태: <strong>${gaugeLabel}</strong></span>
+        <span>호수 건강도 ${formatValue(pct)}%</span>
+        <strong>${status.label}</strong>
       </div>
       <div class="lake-gauge-outer">
-        <div class="lake-gauge-inner ${gaugeClass}" style="width: ${pct}%"></div>
+        <div class="lake-gauge-inner" style="width: ${pct}%"></div>
       </div>
     </div>
   `;
-  
-  document.getElementById('modal-detail-remain').textContent = `🐟 포획 후 호수에는 ${formatValue(hist.remainBeforeReproduction)}마리만 남았습니다.`;
+
+  document.getElementById('modal-detail-remain').innerHTML =
+    `<span class="flow-label">잡고 남은 물고기</span><span class="flow-value">${formatValue(hist.remainBeforeReproduction)}마리</span>`;
   const potential = hist.remainBeforeReproduction * state.reproductionRate / 100;
-  document.getElementById('modal-detail-repro').textContent = potential > hist.reproducedCount + 0.05
-    ? `📈 번식 가능량 ${formatValue(potential)}마리 → 수용력 ${LAKE_CAPACITY}마리 제한으로 실제 ${formatValue(hist.reproducedCount)}마리 증가했습니다.`
-    : `📈 남은 물고기의 ${state.reproductionRate}%인 ${formatValue(hist.reproducedCount)}마리가 번식했습니다.`;
-  document.getElementById('modal-detail-next').textContent = `✨ 다음 턴 시작 물고기 수는 ${formatValue(hist.nextTurnStartFish)}마리입니다.`;
+  document.getElementById('modal-detail-repro').innerHTML = potential > hist.reproducedCount + 0.05
+    ? `<span class="flow-label">번식</span><span class="flow-value">+${formatValue(hist.reproducedCount)}마리</span><span class="flow-note">번식 가능량은 ${formatValue(potential)}마리지만 수용력 ${LAKE_CAPACITY}마리 제한으로 실제 ${formatValue(hist.reproducedCount)}마리만 늘었어요.</span>`
+    : `<span class="flow-label">번식</span><span class="flow-value">+${formatValue(hist.reproducedCount)}마리</span><span class="flow-note">남은 물고기의 ${state.reproductionRate}%가 번식했어요.</span>`;
+  document.getElementById('modal-detail-next').innerHTML =
+    `<span class="flow-label">다음 턴 시작</span><span class="flow-value">${formatValue(hist.nextTurnStartFish)}마리</span>`;
 
   // Render modal table rows
   const tbody = document.getElementById('modal-team-body');
@@ -1355,24 +1312,24 @@ function showTurnResultModal(hist) {
     if (hist.phase === 'regulation' && !team.revealed) {
       choiceText = `
         <div class="anonymous-box">
-          <span class="text-muted">? (비밀)</span>
-          <button class="btn-inspect" data-modal-team-id="${team.teamId}">🔍 조사하기</button>
+          <span>비공개</span>
+          <button class="btn-inspect" data-modal-team-id="${team.teamId}">조사하기</button>
         </div>
       `;
-      capturedText = `<span class="text-muted">?</span>`;
-      penaltyText = `<span class="text-muted">?</span>`;
+      capturedText = `<span class="cell-muted">비공개</span>`;
+      penaltyText = `<span class="cell-muted">비공개</span>`;
     } else {
-      // Normal badge styling
-      choiceText = `⛵ ${team.choice}척`;
-      penaltyText = team.penalty > 0 ? `<span class="text-danger">-${team.penalty}점</span>` : `<span class="text-muted">없음</span>`;
+      choiceText = `${team.choice}척`;
+      capturedText = `+${capturedText}`;
+      penaltyText = team.penalty > 0 ? `<span class="cell-fine">-${team.penalty}점</span>` : `<span class="cell-muted">없음</span>`;
     }
 
     tr.innerHTML = `
-      <td><strong>${team.teamName}</strong></td>
+      <td>${team.teamName}</td>
       <td>${choiceText}</td>
-      <td class="text-success">+${capturedText}</td>
+      <td>${capturedText}</td>
       <td>${penaltyText}</td>
-      <td><span class="text-warning">${hist.phase === 'regulation' && !team.revealed ? '?' : `${formatValue(team.cumulative)}점`}</span></td>
+      <td class="cell-total">${hist.phase === 'regulation' && !team.revealed ? '<span class="cell-muted">비공개</span>' : `${formatValue(team.cumulative)}점`}</td>
     `;
     tbody.appendChild(tr);
   });
@@ -1410,11 +1367,6 @@ function closeModal() {
     state.currentTurn++;
     applyPhaseForTurn(state.currentTurn);
     updateGameHeader();
-
-    // Flash turn number to alert teacher
-    const turnBox = document.getElementById('display-turn');
-    turnBox.style.transform = 'scale(1.2)';
-    setTimeout(() => turnBox.style.transform = 'none', 300);
   }
 
   // Sync projector screen
@@ -1466,15 +1418,15 @@ function closeRulesModal() {
 function renderRegulationConfig() {
   const box = document.getElementById('policy-settings-area');
   box.innerHTML = `
-    <label>⚖️ 정부 규제 : 법정 출항 척수 한도 (위반 적발 시 벌금)</label>
+    <span class="reg-title">정부 규제: 법정 출항 한도</span>
     <div class="form-inline">
-      <span>각 모둠의 법정 한도는</span>
-      <div class="number-stepper" style="height:32px; width:120px;">
-        <button type="button" style="width:30px; height:30px; font-size:1rem;" data-regulation-step="-1">-</button>
-        <input type="number" id="cfg-reg-max" value="${state.policyParams.regulationMaxBoats}" min="1" max="2" readonly style="font-size:1rem;">
-        <button type="button" style="width:30px; height:30px; font-size:1rem;" data-regulation-step="1">+</button>
+      <div class="number-stepper">
+        <button type="button" data-regulation-step="-1" aria-label="한도 1척 줄이기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+        <input type="number" id="cfg-reg-max" value="${state.policyParams.regulationMaxBoats}" min="1" max="2" readonly aria-label="법정 출항 한도(척)">
+        <button type="button" data-regulation-step="1" aria-label="한도 1척 늘리기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
       </div>
-      <span>척이며, 적발된 모둠만 초과 1척당 -${REGULATION_FINE_PER_BOAT}점 벌금을 부과받습니다</span>
+      <span>척까지</span>
+      <span class="reg-fine">적발된 모둠만 초과 1척당 ${REGULATION_FINE_PER_BOAT}점 벌금</span>
     </div>
   `;
 }
@@ -1505,7 +1457,7 @@ function triggerGameOver() {
   state.isGameOver = true;
   
   // Metadata mapping
-  document.getElementById('result-game-meta').textContent = `총 ${state.history.length}턴 진행 완료 / 호수 생태계: ${state.fishCount <= 0 ? '고갈됨' : '보존됨'}`;
+  document.getElementById('result-game-meta').textContent = `${state.history.length}턴 진행, 마지막 호수는 ${state.fishCount <= 0 ? '고갈됐어요' : '남아 있어요'}`;
   
   // Final fish
   const finalFishDisp = document.getElementById('result-final-fish');
@@ -1513,20 +1465,20 @@ function triggerGameOver() {
   
   const destinyMsg = document.getElementById('result-lake-destiny');
   if (state.fishCount <= 0) {
-    destinyMsg.textContent = '호수가 완전히 메말랐습니다 (공유지의 비극 발생)';
+    destinyMsg.textContent = '물고기가 모두 사라졌어요. 공유지의 비극이 일어났어요.';
     destinyMsg.className = 'result-stat-sub text-danger';
   } else if (state.fishCount > 60) {
-    destinyMsg.textContent = '호수가 풍부하고 안정적으로 보존되었습니다!';
+    destinyMsg.textContent = '호수가 풍부하게 보존됐어요.';
     destinyMsg.className = 'result-stat-sub text-success';
   } else {
-    destinyMsg.textContent = '호수가 파괴되진 않았지만, 상당한 훼손이 발생했습니다.';
+    destinyMsg.textContent = '호수가 사라지진 않았지만 많이 줄었어요.';
     destinyMsg.className = 'result-stat-sub text-warning';
   }
 
   // Total social profit
   const totalProfit = state.teams.reduce((sum, t) => sum + t.score, 0);
   document.getElementById('result-total-profit').textContent = `${formatValue(totalProfit)}점`;
-  document.getElementById('result-avg-profit').textContent = `모둠 평균: ${formatValue(totalProfit / state.teamsCount)}점`;
+  document.getElementById('result-avg-profit').textContent = `모둠 평균 ${formatValue(totalProfit / state.teamsCount)}점`;
 
   // Compute extremes
   const totalDeparturesByTeam = state.teams.map(t => {
@@ -1538,8 +1490,8 @@ function triggerGameOver() {
   const maxTeam = totalDeparturesByTeam[0];
   const minTeam = totalDeparturesByTeam[totalDeparturesByTeam.length - 1];
 
-  document.getElementById('result-most-departed').textContent = `${maxTeam.name} (${maxTeam.total}척 출항)`;
-  document.getElementById('result-least-departed').textContent = `${minTeam.name} (${minTeam.total}척 출항)`;
+  document.getElementById('result-most-departed').textContent = `${maxTeam.name}, ${maxTeam.total}척`;
+  document.getElementById('result-least-departed').textContent = `${minTeam.name}, ${minTeam.total}척`;
 
   // Turn statistics
   let bestTurn = 1, worstTurn = 1;
@@ -1556,8 +1508,8 @@ function triggerGameOver() {
     }
   });
 
-  document.getElementById('result-most-cooperative-turn').textContent = `${bestTurn}턴 (총 ${minBoats}척 출항)`;
-  document.getElementById('result-most-greedy-turn').textContent = `${worstTurn}턴 (총 ${maxBoats}척 출항)`;
+  document.getElementById('result-most-cooperative-turn').textContent = `${bestTurn}턴, 총 ${minBoats}척`;
+  document.getElementById('result-most-greedy-turn').textContent = `${worstTurn}턴, 총 ${maxBoats}척`;
 
   // Leaderboard rendering
   const leaderboardContainer = document.getElementById('leaderboard-container');
@@ -1569,12 +1521,8 @@ function triggerGameOver() {
 
   sortedTeams.forEach((t, i) => {
     const rank = i + 1;
-    let medal = `${rank}위`;
-    let medalClass = `rank-${rank}`;
-    
-    if (rank === 1) medal = '🥇 1위';
-    if (rank === 2) medal = '🥈 2위';
-    if (rank === 3) medal = '🥉 3위';
+    const medal = `${rank}위`;
+    const medalClass = `rank-${rank}`;
 
     const item = document.createElement('div');
     item.className = 'leaderboard-item';
@@ -1589,7 +1537,7 @@ function triggerGameOver() {
           <div class="leaderboard-bar-inner" style="width: ${pct}%"></div>
         </div>
       </div>
-      <div class="leaderboard-score">${formatValue(t.score)} 점</div>
+      <div class="leaderboard-score">${formatValue(t.score)}점</div>
     `;
     leaderboardContainer.appendChild(item);
   });
@@ -1895,18 +1843,15 @@ window.revealModalSecret = function(teamId) {
         const penaltyCol = tr.querySelector('td:nth-child(4)');
         const cumulativeCol = tr.querySelector('td:nth-child(5)');
 
-        const badgeHtml = `⛵ ${teamHist.choice}척`;
-
-        // Reveal with pulse animation wrapper
-        choiceCol.innerHTML = `<div class="anonymous-box revealed-pulse">${badgeHtml}</div>`;
-        captureCol.innerHTML = `<span class="text-success">+${formatValue(teamHist.captured)}마리</span>`;
+        choiceCol.innerHTML = `<span class="revealed-pulse">${teamHist.choice}척</span>`;
+        captureCol.innerHTML = `+${formatValue(teamHist.captured)}마리`;
         if (penaltyCol) {
           penaltyCol.innerHTML = teamHist.penalty > 0
-            ? `<span class="text-danger">-${teamHist.penalty}점</span>`
-            : `<span class="text-muted">없음</span>`;
+            ? `<span class="cell-fine">-${teamHist.penalty}점</span>`
+            : `<span class="cell-muted">없음</span>`;
         }
         if (cumulativeCol) {
-          cumulativeCol.innerHTML = `<span class="text-warning">${formatValue(teamHist.cumulative)}점</span>`;
+          cumulativeCol.textContent = `${formatValue(teamHist.cumulative)}점`;
         }
       }
     });
@@ -1965,7 +1910,7 @@ function openProjectorWindow() {
   state.projectorWindow = window.open('', 'TragedyProjector', 'width=1440,height=900,menubar=no,toolbar=no,location=no,status=no');
   if (!state.projectorWindow) {
     enterSingleDisplay();
-    alert('팝업 차단이 활성화되어 있을 수 있습니다. 브라우저 설정에서 이 사이트의 팝업 허용을 활성화해 주세요!');
+    alert('학생 화면 창이 열리지 않았어요. 브라우저 설정에서 이 사이트의 팝업을 허용한 뒤 다시 눌러 주세요.');
     return;
   }
   
@@ -1977,7 +1922,7 @@ function openProjectorWindow() {
   const projector = state.projectorWindow;
   const doc = projector.document;
   doc.open();
-  doc.write('<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>호수의 어부들 · 학생용 화면</title></head><body class="projector-view"><div class="projector-body-container"></div></body></html>');
+  doc.write('<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>호수의 어부들: 학생 화면</title><link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"></head><body class="projector-view"><div class="projector-body-container"></div></body></html>');
   const style = doc.createElement('style');
   style.textContent = PROJECTOR_STYLES;
   doc.head.appendChild(style);
@@ -2009,11 +1954,11 @@ function syncProjectorDOM() {
   
   if (setupScreen.classList.contains('active')) {
     pContainer.innerHTML = `
-      <div class="setup-card glass text-center" style="padding: 100px 50px; margin-top: 50px;">
-        <div class="logo-icon" style="font-size: 5rem; margin-bottom: 20px;">🚢</div>
-        <h1 style="font-size: 3rem;">호수의 어부들 : 공유지의 비극</h1>
-        <h2 style="color: var(--accent-blue); margin-top: 10px;">시뮬레이션 대기 중</h2>
-        <p class="text-muted" style="font-size: 1.3rem; margin-top: 30px;">교사가 게임을 시작하면 화면이 활성화됩니다.</p>
+      <div class="projector-waiting">
+        <div>
+          <h1>호수의 어부들</h1>
+          <p>선생님이 수업을 시작하면 이 화면에 호수가 나타나요.</p>
+        </div>
       </div>
     `;
   } else if (gameScreen.classList.contains('active')) {
@@ -2175,12 +2120,21 @@ function renderPhaseComparison() {
   const labels = ['자유 방임', '자율 협약', '정부 규제'];
   const phases = ['laissez', 'agreement', 'regulation'];
   const panel = document.getElementById('phase-comparison');
-  panel.innerHTML = `<h2>정책별 관찰 결과</h2><p>${state.lessonMode === 'comparison' ? '각 단계의 초기 호수는 동일합니다. 선택과 무작위 적발도 결과에 영향을 줍니다.' : '앞 단계의 자원 상태가 이어지는 연속 실험입니다. 같은 초기 조건의 비교가 아닙니다.'}</p>`;
+  panel.innerHTML = `<h2>정책별로 호수는 어떻게 됐나요</h2><p>${state.lessonMode === 'comparison' ? `세 단계 모두 ${state.initialFish}마리에서 시작했어요. 모둠의 선택과 무작위 적발도 결과에 영향을 줘요.` : '앞 단계의 호수가 그대로 이어진 연속 실험이에요. 같은 처음 조건에서 비교한 것이 아니에요.'}</p>`;
   const grid = document.createElement('div'); grid.className = 'phase-summary-grid';
   phases.forEach((phase, index) => {
     const history = state.history.filter(h => h.phase === phase);
-    const card = document.createElement('div'); card.className = 'result-stat-card';
-    card.innerHTML = `<h3>${labels[index]}</h3>${history.length ? `<p>${history.length}턴 진행 · 총 어획 ${formatValue(history.reduce((sum,h) => sum+h.totalCaptured,0))}마리</p><strong>종료 호수 ${formatValue(history.at(-1).nextTurnStartFish)}마리</strong>` : '<p>진행하지 않음</p>'}`;
+    const card = document.createElement('div'); card.className = 'phase-result'; card.dataset.phase = phase;
+    if (history.length) {
+      const endFish = history.at(-1).nextTurnStartFish;
+      const caught = history.reduce((sum, h) => sum + h.totalCaptured, 0);
+      card.innerHTML = `<h3>${labels[index]}</h3>
+        <p class="phase-end">끝났을 때 호수<span class="phase-end-value">${formatValue(endFish)}<small>마리</small></span></p>
+        <div class="phase-bar" aria-hidden="true"><span style="width: ${Math.min(100, endFish / LAKE_CAPACITY * 100)}%"></span></div>
+        <p class="phase-catch">${history.length}턴 동안 ${formatValue(caught)}마리를 잡았어요</p>`;
+    } else {
+      card.innerHTML = `<h3>${labels[index]}</h3><p class="phase-skip">진행하지 않았어요</p>`;
+    }
     grid.appendChild(card);
   });
   panel.appendChild(grid);
@@ -2197,12 +2151,12 @@ function applyProjectorPage() {
     projectorPageCount = Math.ceil(rows.length / 4);
     projectorPage = Math.min(projectorPage, projectorPageCount - 1);
     rows.forEach((row, index) => row.classList.toggle('hidden', Math.floor(index / 4) !== projectorPage));
-    label = `턴 ${state.currentTurn} 결과 · ${projectorPage * 4 + 1}~${Math.min(rows.length, (projectorPage + 1) * 4)}모둠`;
+    label = `${state.currentTurn}턴 결과, ${projectorPage * 4 + 1}~${Math.min(rows.length, (projectorPage + 1) * 4)}모둠`;
   } else if (final) {
     projectorPageCount = 3; projectorPage = Math.min(projectorPage, 2);
     const sections = [final.querySelector('#phase-comparison'), final.querySelector('.result-dashboard'), final.querySelector('.leaderboard-section'), final.querySelector('.discussion-section')];
     sections.forEach((section,index) => section?.classList.toggle('hidden', [0,0,1,2][index] !== projectorPage));
-    label = ['정책 비교·종합 결과', '모둠별 순위', '토론 질문'][projectorPage];
+    label = ['정책 비교와 종합 결과', '모둠별 순위', '토론 질문'][projectorPage];
   } else {
     const body = doc.querySelector('.modal-overlay.active .modal-body') || doc.querySelector('.table-container');
     if (body) {
@@ -2216,7 +2170,7 @@ function applyProjectorPage() {
   document.getElementById('btn-projector-prev').disabled = projectorPage <= 0;
   document.getElementById('btn-projector-next').disabled = projectorPage >= projectorPageCount - 1;
   const caption = doc.createElement('p'); caption.className = 'student-page-caption';
-  caption.textContent = `${label} · ${projectorPage + 1}/${projectorPageCount}`;
+  caption.textContent = `${label} (${projectorPage + 1}/${projectorPageCount})`;
   (result?.querySelector('.modal-header') || final?.querySelector('.result-header'))?.appendChild(caption);
 }
 for (const [id, delta] of [['btn-projector-prev', -1], ['btn-projector-next', 1]]) {
